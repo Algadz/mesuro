@@ -1,11 +1,12 @@
 // Stripe → licenses sync.
-// Secrets: STRIPE_WEBHOOK_SECRET (required), RESEND_API_KEY (to email keys to new buyers).
+// Secret: STRIPE_WEBHOOK_SECRET.
 // Events to subscribe: checkout.session.completed, customer.created, customer.updated,
 //   customer.subscription.created, customer.subscription.updated, customer.subscription.deleted
 //
 // Migrated Lemon Squeezy customers keep their old key: their Stripe customer is linked to the
 // license by email (or by a Lemon Squeezy id in the customer's metadata), then their subscription
-// is linked through the customer. New buyers get a fresh key by email.
+// is linked through the customer. New buyers have signed in first: the Payment Link carries their
+// Supabase user id as client_reference_id, and Pro is attached to their account (no key).
 // Only Mesuro products / payment links are handled (the account also sells OnSketch).
 // Anything that can't be matched is logged in public.stripe_events (note = 'unmatched').
 
@@ -19,7 +20,6 @@ const db = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { persistSession: false } },
 );
-const FROM = Deno.env.get("LICENSE_EMAIL_FROM") || "Mesuro <pro@mesu.ro>";
 
 // This Stripe account also sells OnSketch, so only Mesuro objects are handled.
 // Filled in once the migration tool has created the Mesuro products / we've made the Payment Links.
@@ -45,26 +45,8 @@ function planOf(sub: any): string | null {
   return i === "year" ? "yearly" : i === "month" ? "monthly" : null;
 }
 
-const newKey = () => crypto.randomUUID().toUpperCase();
-
-async function sendKeyEmail(to: string, key: string) {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) return "no RESEND_API_KEY";
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#111">
-<p>Thanks for subscribing to <strong>Mesuro Pro</strong>.</p>
-<p>Your license key:</p>
-<p style="font-family:ui-monospace,monospace;font-size:16px;background:#f3f4f6;padding:12px 14px;border-radius:8px;display:inline-block">${key}</p>
-<p>To unlock Pro, open <a href="https://mesu.ro/app/">mesu.ro/app</a> and choose <strong>Enter key</strong> in the bottom bar (on a phone: Menu → Plan → Have a license key?).</p>
-<p>You can use it on up to 5 devices. Keep this email: you'll need the key on each new device.</p>
-<p>— Mesuro</p></div>`;
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `key-${key}` },
-    body: JSON.stringify({ from: FROM, to: [to], subject: "Your Mesuro Pro license key", html,
-      text: `Thanks for subscribing to Mesuro Pro.\n\nYour license key: ${key}\n\nOpen https://mesu.ro/app/ and choose "Enter key". You can use it on up to 5 devices.` }),
-  });
-  return res.ok ? "sent" : `resend HTTP ${res.status}`;
-}
+const newKey = () => "acct_" + crypto.randomUUID(); // internal id, never shown to customers
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function linkCustomer(cust: any): Promise<string> {
   if (!cust.email && !cust.metadata) return "no email";
@@ -107,14 +89,17 @@ async function handleCheckout(session: any): Promise<string> {
   const existing = await db.from("licenses").select("key").eq("stripe_subscription_id", subId).maybeSingle();
   if (existing.data) return "already has a license";
   const email = session.customer_details?.email || session.customer_email;
-  const key = newKey();
-  const { error } = await db.from("licenses").insert({
-    key, source: "stripe", status: "active", email, name: session.customer_details?.name ?? null,
-    stripe_customer_id: custId, stripe_subscription_id: subId,
-  });
+  const ref = String(session.client_reference_id || "");
+  const row = {
+    key: newKey(), source: "stripe", status: "active", email, name: session.customer_details?.name ?? null,
+    stripe_customer_id: custId, stripe_subscription_id: subId, user_id: UUID.test(ref) ? ref : null,
+  };
+  let { error } = await db.from("licenses").insert(row);
+  if (error?.code === "23503") { // unknown user id: keep it unclaimed, my_plan() links it by email
+    ({ error } = await db.from("licenses").insert({ ...row, user_id: null }));
+  }
   if (error) throw new Error(error.message);
-  const mail = email ? await sendKeyEmail(email, key) : "no email";
-  return `new license, email ${mail}`;
+  return row.user_id ? "pro attached to account" : "pro saved, waiting for sign-in with " + (email ? "that email" : "no email");
 }
 
 Deno.serve(async (req) => {

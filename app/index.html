@@ -1373,6 +1373,20 @@
   .plan-link { width: auto; padding: 4px 0; border: 0; background: none; color: var(--text-soft); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .plan-link:hover:not(:disabled) { background: none; color: var(--text); }
   .plan-link.danger { color: #e5484d; }
+  .cloud-box { margin-top: 12px; border-top: 0.5px solid var(--border); padding-top: 10px; }
+  .cloud-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .cloud-head span { font-weight: 500; color: var(--text-muted); }
+  .cloud-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .cloud-item { display: flex; align-items: center; gap: 6px; }
+  .cloud-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border: 0; border-radius: 8px; background: none; color: var(--text); text-align: left; cursor: pointer; font-family: inherit; }
+  .cloud-open:hover { background: var(--panel-2); }
+  .cloud-open img, .cloud-noimg { width: 44px; height: 34px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: var(--panel-2); }
+  .cloud-txt { display: flex; flex-direction: column; min-width: 0; }
+  .cloud-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cloud-meta { font-size: 11px; color: var(--text-muted); }
+  .cloud-del { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  .cloud-del:hover { background: var(--panel-2); color: #e5484d; }
+  .cloud-empty { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
   #planSheet .plan-card { border: 0; background: transparent; padding: 4px 2px; }
   @media (min-width: 768px) {
     #planSheet { left: 10px; right: auto; width: 340px; }
@@ -1436,6 +1450,7 @@
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Mesuro","alternateName":"mesu.ro","url":"https://mesu.ro/","logo":{"@type":"ImageObject","url":"https://mesu.ro/favicon.png","width":192,"height":192}}</script>
 </head>
 <body>
@@ -1657,10 +1672,13 @@
         </ul>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">3. Local browser storage</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">We use <code style="background:var(--panel-2);padding:1px 4px;border-radius:3px">localStorage</code> to remember your daily measurement count, Pro license key, and UI preferences, and your browser's local database (IndexedDB) to keep your current images and measurements so you can resume your work. You can turn this off or delete it at any time from Autosave. This data lives entirely on your device and is not accessible to us.</p>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">We use <code style="background:var(--panel-2);padding:1px 4px;border-radius:3px">localStorage</code> to remember your daily measurement count, Pro license key, sign-in session, and UI preferences, and your browser's local database (IndexedDB) to keep your current images and measurements so you can resume your work. You can turn this off or delete it at any time from Autosave. This data lives entirely on your device and is not accessible to us.</p>
 
-        <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">4. Payments (Mesuro Pro)</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">Payments are processed by <a href="https://www.lemonsqueezy.com/legal/privacy" target="_blank" rel="noopener" style="color:#5a9fff">LemonSqueezy</a>, the merchant of record. We never see your card data. After purchase, your license key is validated against their API.</p>
+        <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">4. Account and saved measurements (optional)</h2>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">If you sign in (by email or Google), we store your email address and, while you are signed in, your most recent projects (images compressed, with their measurements): the last 3 on a free account, the last 100 with Pro. Older ones are deleted automatically, and you can delete any of them from the Plan panel. They are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener" style="color:#5a9fff">Supabase</a> in the EU (Ireland). You can use Mesuro without an account; then nothing leaves your device.</p>
+
+        <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">4b. Payments (Mesuro Pro)</h2>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">Payments are processed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener" style="color:#5a9fff">Stripe</a>, the merchant of record. We never see your card data. We keep your subscription status linked to your account (or, for customers from before December 2026, to your license key).</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">5. Anonymous usage analytics</h2>
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">We use <a href="https://umami.is/" target="_blank" rel="noopener" style="color:#5a9fff">Umami</a> — no cookies, no IP storage, no user profiles. It records aggregate metrics (page views, anonymous feature interactions) so we can improve the product.</p>
@@ -1906,10 +1924,7 @@
 </div>
 
 <!-- Mesuro Pro pricing modal (centered overlay; works on desktop + mobile) -->
-<!--
-  Subscription checkout URLs are configured via the constants in <script> below
-  (LS_CHECKOUT_MONTHLY / LS_CHECKOUT_YEARLY). See worker/SETUP.md for how to fill them in.
--->
+<!-- Checkout: mesuroSubscribe() (sign-in, then Stripe Payment Link STRIPE_LINK_YEARLY). -->
 <div id="proModal" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:20px;">
   <div style="background:var(--panel);border:0.5px solid var(--border);border-radius:16px;width:100%;max-width:420px;padding:24px 22px 20px;position:relative;animation:gateCardIn .22s ease;box-shadow:0 8px 32px rgba(0,0,0,.7);">
     <button onclick="hideProModal('dismiss')" style="position:absolute;top:14px;right:14px;width:26px;height:26px;background:var(--panel-2);border:0.5px solid var(--border);border-radius:50%;cursor:pointer;color:var(--text-soft);font-size:14px;padding:0;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s;" onmouseenter="this.style.color='#fff';this.style.background='#3e3e3e'" onmouseleave="this.style.color='#888';this.style.background='#2a2a2a'">×</button>
@@ -1918,43 +1933,26 @@
     <div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px;padding-right:30px;line-height:1.3;">Unlimited measurements, every day</div>
     <div id="proModalSub" style="font-size:13px;color:var(--text-soft);line-height:1.5;margin-bottom:18px;">Pick the plan that fits how you work.</div>
 
-    <!-- Pricing cards -->
+    <!-- Pricing card (yearly only; existing monthly/yearly subscribers keep their plan) -->
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
-
-      <!-- Monthly -->
-      <a id="proPlanMonthly" href="#" class="lemonsqueezy-button" data-plan="monthly" onclick="t('gate_click_monthly')" style="display:block;text-decoration:none;background:var(--panel);border:0.5px solid var(--border-soft);border-radius:10px;padding:14px 16px;transition:border-color .15s,background .15s;" onmouseenter="this.style.borderColor='#3a3a3a';this.style.background='#1f1f1f'" onmouseleave="this.style.borderColor='#2a2a2a';this.style.background='#181818'">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <div>
-            <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;">Monthly</div>
-            <div style="font-size:11px;color:var(--text-muted);">Cancel anytime</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:20px;font-weight:700;color:var(--text);line-height:1;">$9.99<span style="font-size:11px;color:var(--text-muted);font-weight:500;margin-left:2px;">/mo</span></div>
-          </div>
-        </div>
-      </a>
-
-      <!-- Yearly (highlighted) -->
-      <a id="proPlanYearly" href="#" class="lemonsqueezy-button" data-plan="yearly" onclick="t('gate_click_yearly')" style="display:block;text-decoration:none;background:var(--panel);border:1px solid #2563eb;border-radius:10px;padding:14px 16px;position:relative;">
-        <span style="position:absolute;top:-8px;right:14px;background:#2563eb;color:#fff;font-size:9px;font-weight:700;letter-spacing:.06em;border-radius:4px;padding:2px 6px;">SAVE 25%</span>
+      <a id="proPlanYearly" href="#" data-plan="yearly" onclick="t('gate_click_yearly');return mesuroSubscribe(event)" style="display:block;text-decoration:none;background:var(--panel);border:1px solid #2563eb;border-radius:10px;padding:14px 16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;">Yearly</div>
-            <div style="font-size:11px;color:var(--text-soft);">$7.42/mo, billed annually</div>
+            <div id="proPlanYearlySub" style="font-size:11px;color:var(--text-soft);">Cancel anytime</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:20px;font-weight:700;color:var(--text);line-height:1;">$89<span style="font-size:11px;color:var(--text-muted);font-weight:500;margin-left:2px;">/yr</span></div>
+            <div style="font-size:20px;font-weight:700;color:var(--text);line-height:1;"><span id="proPlanYearlyPrice">$29</span><span style="font-size:11px;color:var(--text-muted);font-weight:500;margin-left:2px;">/yr</span></div>
           </div>
         </div>
       </a>
-
     </div>
 
     <!-- Feature list -->
     <div style="display:grid;grid-template-columns:1fr;gap:6px 10px;margin-bottom:14px;">
       <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>Unlimited measurements</div>
       <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>No daily cap or reset wait</div>
-      <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>Same local-only workflow</div>
+      <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>Your last 100 measurements saved to your account</div>
     </div>
 
     <button onclick="hideProModal('dismiss')" style="display:block;width:100%;background:none;border:none;cursor:pointer;font-size:12px;color:var(--text-muted);font-family:inherit;padding:6px 0;text-align:center;transition:color .15s;" onmouseenter="this.style.color='#aaa'" onmouseleave="this.style.color='#666'">Maybe later</button>
@@ -2104,14 +2102,27 @@ async function removeLicense() {
   showToast('Pro removed from this device');
 }
 function _planHTML() {
+  const A = window.MesuroAcct || {};
+  const user = A.user;
+  const esc = v => String(v == null ? '' : v).replace(/[<>&"']/g, '');
+  const cloud = A.cloudHTML ? A.cloudHTML() : '';
+  const acct = user
+    ? `<div class="plan-sub">Signed in as ${esc(user.email)}</div>`
+    : '';
+  const signLink = user
+    ? `<button type="button" class="plan-link" onclick="mesuroSignOut()">Sign out</button>`
+    : `<button type="button" class="plan-link" onclick="mAct(()=>mesuroOpenAuth('plan_card'))">Sign in</button>`;
   if (isPro) {
     const key = localStorage.getItem('mesuro_license_key') || '';
+    const manage = typeof mesuroManageUrl === 'function' ? mesuroManageUrl() : LS_BILLING_URL;
     return `<div class="plan-head"><span class="plan-title pro">✦ Mesuro Pro</span><span class="plan-pill">Active</span></div>
-      <div class="plan-sub">Unlimited measurements on this device${key ? ` · key ••••${key.slice(-4).replace(/[<>&"]/g, '')}` : ''}</div>
+      <div class="plan-sub">Unlimited measurements${key ? ` on this device · key ••••${esc(key.slice(-4))}` : ' on all your devices'}</div>
+      ${acct}
       <div class="plan-actions">
-        <a class="plan-btn" href="${LS_BILLING_URL}" target="_blank" rel="noopener">Manage subscription</a>
-        <button type="button" class="plan-link danger" onclick="removeLicense()">Remove from this device</button>
-      </div>`;
+        <a class="plan-btn" href="${manage}" target="_blank" rel="noopener">Manage subscription</a>
+        ${key ? `<button type="button" class="plan-link danger" onclick="removeLicense()">Remove from this device</button>` : ''}
+        ${signLink}
+      </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in to keep your last 100 measurements in your account.</div>`}`;
   }
   const r = _dailyRemaining(), capped = _dailyCapped();
   const sub = capped ? `Daily limit reached · resets in ${_formatResetIn(_msUntilLocalMidnight())}`
@@ -2119,10 +2130,12 @@ function _planHTML() {
   return `<div class="plan-head"><span class="plan-title">Free plan</span></div>
     <div class="plan-sub ${capped ? 'cap' : r <= 3 ? 'warn' : ''}">${sub}</div>
     <div class="plan-meter"><i style="width:${Math.round(100 * (FREE_DAILY_LIMIT - r) / FREE_DAILY_LIMIT)}%"></i></div>
+    ${acct}
     <div class="plan-actions">
       <button type="button" class="plan-btn pro" onclick="mAct(()=>showProModal('plan_card'))">✦ Go Pro — unlimited</button>
+      ${signLink}
       <button type="button" class="plan-link" onclick="openLicenseEntry('plan_card')">Have a license key?</button>
-    </div>`;
+    </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in to keep your last 3 measurements in your account.</div>`}`;
 }
 function _renderPlan() {
   const html = _planHTML();
@@ -2786,7 +2799,7 @@ let scaleVisible = true;
 let meas = [], pLine = null, hovIdx = -1, history = [];
 
 /* ── Pro license ── */
-let isPro = !!localStorage.getItem('mesuro_license_key');
+let isPro = !!localStorage.getItem('mesuro_license_key') || localStorage.getItem('mesuro_account_pro') === '1';  // account state is re-checked once signed-in session loads
 if (isPro) { document.body.classList.add('is-pro'); }
 
 /* ── LemonSqueezy checkout URLs ──
@@ -2975,11 +2988,12 @@ function showProModal(source) {
   if (keyInput) keyInput.value = '';
   const keyErr = document.getElementById('proKeyError');
   if (keyErr) keyErr.style.display = 'none';
-  // refresh href on plan cards from constants (kept up to date in one place)
-  const m = document.getElementById('proPlanMonthly');
-  const y = document.getElementById('proPlanYearly');
-  if (m && typeof LS_CHECKOUT_MONTHLY !== 'undefined') m.href = LS_CHECKOUT_MONTHLY;
-  if (y && typeof LS_CHECKOUT_YEARLY !== 'undefined') y.href = LS_CHECKOUT_YEARLY;
+  // price shown from one constant (PRO_PRICE_YEARLY)
+  if (typeof PRO_PRICE_YEARLY !== 'undefined') {
+    const pe = document.getElementById('proPlanYearlyPrice'), ps = document.getElementById('proPlanYearlySub');
+    if (pe) pe.textContent = '$' + PRO_PRICE_YEARLY;
+    if (ps) ps.textContent = '$' + (PRO_PRICE_YEARLY / 12).toFixed(2) + '/mo, billed yearly · cancel anytime';
+  }
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
 }
@@ -7854,11 +7868,11 @@ async function _lsActivateOrValidate(key) {
 
 // Strip pro locally (called when background check finds a revoked/inactive license)
 function _revokePro() {
-  isPro = false;
+  isPro = !!(window.MesuroAcct && window.MesuroAcct.pro);     // an account subscription still counts
   localStorage.removeItem('mesuro_license_key');
   localStorage.removeItem('mesuro_instance_id');
   localStorage.removeItem('mesuro_last_validated');
-  document.body.classList.remove('is-pro');
+  document.body.classList.toggle('is-pro', isPro);
   updUI();
 }
 
@@ -8010,6 +8024,7 @@ async function autosaveNow() {
     const project = buildProjectData();
     await _asPut(project);
     _AS.sig = sig; _AS.savedAt = new Date(); _AS.state = 'saved';
+    if (typeof cloudSaveSoon === 'function') cloudSaveSoon();   // signed-in users: also keep it in the account
   } catch (e) {
     _AS.state = 'error';
   }
@@ -8109,6 +8124,344 @@ async function offerResume() {
   setTimeout(offerResume, 250);
 })();
 </script>
-<script src="https://assets.lemonsqueezy.com/lemon.js" defer></script>
+<script>
+/* ── Mesuro accounts: sign-in (email / Google), Pro by account, measurements saved to the account ──
+   Pro comes from either a license key on this device (customers from before Dec 2026) or the
+   signed-in account's Stripe subscription. Signed-in users keep their newest projects in their
+   account: 3 for free accounts, 100 for Pro. Images are compressed before upload. */
+const SB_URL = 'https://soxelvkzgjuxyfymnsft.supabase.co';
+const SB_KEY = 'sb_publishable_ogdZyn79zFUsNySN47HdZw_SVWJMxfZ';
+const PRO_PRICE_YEARLY = 29;                         // shown in the app; the real price is the Stripe one
+const STRIPE_LINK_YEARLY = '';                       // Stripe Payment Link (Managed Payments), set at cutover
+const STRIPE_PORTAL_URL = '';                        // Stripe customer portal login link, set at cutover
+const CLOUD_FREE = 3, CLOUD_PRO = 100;
+const CLOUD_MAX_SIDE = 2000, CLOUD_QUALITY = 0.8;
+
+const MesuroAcct = window.MesuroAcct = { user: null, session: null, pro: false, list: null };
+const sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, storageKey: 'mesuro_auth' } })
+  : null;
+const _escA = s => String(s == null ? '' : s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+const _authRedirect = () => location.origin + location.pathname;
+
+/* Pro state: license key on this device OR account subscription */
+function mesuroApplyPro() {
+  const next = !!localStorage.getItem('mesuro_license_key') || MesuroAcct.pro;
+  if (next !== isPro) {
+    isPro = next;
+    document.body.classList.toggle('is-pro', isPro);
+    if (typeof _renderDailyCounter === 'function') _renderDailyCounter();
+    updUI();
+    if (isPro) showToast('✦ Mesuro Pro active', 2500);
+  }
+  _renderPlan();
+}
+
+async function mesuroRefreshAccount() {
+  if (!sb || !MesuroAcct.user) return;
+  try {
+    const { data, error } = await sb.rpc('my_plan');
+    if (error) throw error;
+    MesuroAcct.pro = !!(data && data.pro);
+    MesuroAcct.plan = data || null;
+    try { localStorage.setItem('mesuro_account_pro', MesuroAcct.pro ? '1' : '0'); } catch (e) {}
+  } catch (e) { /* offline: keep the cached state */ }
+  mesuroApplyPro();
+  cloudLoadList();
+  // came back from sign-in on the way to checkout
+  if (!MesuroAcct.pro && localStorage.getItem('mesuro_pending_checkout')) {
+    localStorage.removeItem('mesuro_pending_checkout');
+    mesuroGoCheckout();
+  }
+}
+
+if (sb) {
+  sb.auth.onAuthStateChange((event, session) => {
+    MesuroAcct.session = session || null;
+    MesuroAcct.user = (session && session.user) || null;
+    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session)) {
+      MesuroAcct.pro = false; MesuroAcct.list = null;
+      try { localStorage.setItem('mesuro_account_pro', '0'); } catch (e) {}
+      setTimeout(mesuroApplyPro, 0);
+      return;
+    }
+    if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+      if (event === 'SIGNED_IN') { t('account_signed_in'); mesuroCloseAuth(); }
+      setTimeout(mesuroRefreshAccount, 0);       // don't call Supabase inside the callback
+      setTimeout(() => cloudSaveSoon(1500), 0);
+    }
+  });
+  // tidy the URL after an email-link / Google return
+  if (/[?&]code=/.test(location.search)) {
+    setTimeout(() => { const u = new URL(location.href); u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.search + u.hash); }, 1500);
+  }
+}
+
+/* ── Checkout ── */
+function mesuroSubscribe(ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  if (!MesuroAcct.user) {
+    try { localStorage.setItem('mesuro_pending_checkout', '1'); } catch (e) {}
+    hideProModal();
+    mesuroOpenAuth('subscribe');
+    return false;
+  }
+  mesuroGoCheckout();
+  return false;
+}
+function mesuroGoCheckout() {
+  if (!STRIPE_LINK_YEARLY || !MesuroAcct.user) return;
+  t('checkout_start');
+  const u = new URL(STRIPE_LINK_YEARLY);
+  u.searchParams.set('client_reference_id', MesuroAcct.user.id);
+  if (MesuroAcct.user.email) u.searchParams.set('prefilled_email', MesuroAcct.user.email);
+  location.href = u.toString();
+}
+function mesuroManageUrl() {
+  if (!STRIPE_PORTAL_URL) return typeof LS_BILLING_URL !== 'undefined' ? LS_BILLING_URL : '#';
+  const email = (MesuroAcct.user && MesuroAcct.user.email) || '';
+  return STRIPE_PORTAL_URL + (email ? '?prefilled_email=' + encodeURIComponent(email) : '');
+}
+// mesu.ro/app/#pro (from the pricing page) opens the plan picker
+if (location.hash === '#pro') setTimeout(() => { history.replaceState(null, '', location.pathname + location.search); if (!isPro) showProModal('pricing_page'); }, 600);
+// back from Stripe: the webhook may take a few seconds
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get('checkout') !== 'done') return;
+  history.replaceState(null, '', location.pathname);
+  t('checkout_done');
+  setTimeout(() => showToast('Payment received — activating Pro…', 4000), 800);
+  let n = 0;
+  const poll = async () => {
+    n++;
+    if (MesuroAcct.user) await mesuroRefreshAccount();
+    if (MesuroAcct.pro || n > 20) return;
+    setTimeout(poll, 2000);
+  };
+  setTimeout(poll, 2500);
+})();
+
+/* ── Sign-in dialog ── */
+function mesuroOpenAuth(reason) {
+  if (!sb) { showToast('Sign-in is unavailable right now'); return; }
+  t('account_signin_open', { source: reason || 'unknown' });
+  let m = document.getElementById('authModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'authModal'; m.className = 'no-dz';
+    m.style.cssText = 'display:none;position:fixed;inset:0;z-index:2001;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:20px;';
+    m.innerHTML = `
+<div role="dialog" aria-modal="true" aria-labelledby="authTitle" style="background:var(--panel);border:0.5px solid var(--border);border-radius:16px;width:100%;max-width:380px;padding:24px 22px 20px;position:relative;box-shadow:0 8px 32px rgba(0,0,0,.7);">
+  <button type="button" onclick="mesuroCloseAuth()" aria-label="Close" style="position:absolute;top:14px;right:14px;width:26px;height:26px;background:var(--panel-2);border:0.5px solid var(--border);border-radius:50%;cursor:pointer;color:var(--text-soft);font-size:14px;padding:0;">✕</button>
+  <div id="authTitle" style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px;padding-right:30px;">Sign in to Mesuro</div>
+  <div id="authSub" style="font-size:13px;color:var(--text-soft);line-height:1.5;margin-bottom:16px;"></div>
+  <button type="button" id="authGoogle" onclick="mesuroSignInGoogle()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+    Continue with Google</button>
+  <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--text-muted);font-size:11px;"><span style="flex:1;height:0.5px;background:var(--border)"></span>or<span style="flex:1;height:0.5px;background:var(--border)"></span></div>
+  <div id="authEmailStep">
+    <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')mesuroSignInEmail()" style="width:100%;box-sizing:border-box;background:var(--field);border:0.5px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;padding:10px 12px;font-family:inherit;outline:none;margin-bottom:8px;">
+    <button type="button" id="authEmailBtn" onclick="mesuroSignInEmail()" style="width:100%;min-height:42px;background:var(--accent-fill);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Email me a sign-in link</button>
+  </div>
+  <div id="authCodeStep" style="display:none;">
+    <div id="authSent" style="font-size:13px;color:var(--text-soft);line-height:1.5;margin-bottom:10px;"></div>
+    <input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code" onkeydown="if(event.key==='Enter')mesuroVerifyCode()" style="width:100%;box-sizing:border-box;background:var(--field);border:0.5px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;letter-spacing:.2em;padding:10px 12px;font-family:inherit;outline:none;margin-bottom:8px;text-align:center;">
+    <button type="button" id="authCodeBtn" onclick="mesuroVerifyCode()" style="width:100%;min-height:42px;background:var(--accent-fill);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Sign in with code</button>
+    <button type="button" onclick="mesuroAuthBack()" style="display:block;width:100%;background:none;border:none;cursor:pointer;font-size:12px;color:var(--text-muted);font-family:inherit;padding:8px 0 0;">Use another email</button>
+  </div>
+  <div id="authMsg" style="font-size:12px;color:#e24b4b;margin-top:8px;display:none;"></div>
+</div>`;
+    m.addEventListener('click', e => { if (e.target === m) mesuroCloseAuth(); });
+    document.body.appendChild(m);
+  }
+  const sub = document.getElementById('authSub');
+  sub.textContent = reason === 'subscribe'
+    ? `Mesuro Pro is linked to your account, so it works on all your devices. After signing in you'll go straight to payment ($${PRO_PRICE_YEARLY}/year).`
+    : `Your last ${CLOUD_FREE} measurements are kept in your account (${CLOUD_PRO} with Pro), so you can reopen them on any device.`;
+  mesuroAuthBack();
+  m.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { const i = document.getElementById('authEmail'); if (i && window.innerWidth > 767) i.focus(); }, 50);
+}
+function mesuroCloseAuth() {
+  const m = document.getElementById('authModal');
+  if (m && m.style.display !== 'none') { m.style.display = 'none'; document.body.style.overflow = ''; }
+}
+function _authMsg(text) { const e = document.getElementById('authMsg'); if (e) { e.textContent = text || ''; e.style.display = text ? 'block' : 'none'; } }
+function mesuroAuthBack() {
+  document.getElementById('authEmailStep').style.display = 'block';
+  document.getElementById('authCodeStep').style.display = 'none';
+  _authMsg('');
+}
+async function mesuroSignInGoogle() {
+  t('account_google');
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: _authRedirect() } });
+  if (error) _authMsg('Google sign-in failed. Try the email option.');
+}
+async function mesuroSignInEmail() {
+  const email = (document.getElementById('authEmail').value || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { _authMsg('Enter a valid email address.'); return; }
+  const btn = document.getElementById('authEmailBtn');
+  btn.disabled = true; btn.textContent = 'Sending…'; _authMsg('');
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: _authRedirect() } });
+  btn.disabled = false; btn.textContent = 'Email me a sign-in link';
+  if (error) { _authMsg(/rate|seconds/i.test(error.message) ? 'Please wait a minute before asking for another email.' : 'Could not send the email. Try again.'); return; }
+  t('account_email_sent');
+  MesuroAcct._email = email;
+  document.getElementById('authSent').innerHTML = `We sent a sign-in email to <strong>${_escA(email)}</strong>. Open the link in it, or type the code it contains:`;
+  document.getElementById('authEmailStep').style.display = 'none';
+  document.getElementById('authCodeStep').style.display = 'block';
+  const c = document.getElementById('authCode'); if (c) { c.value = ''; c.focus(); }
+}
+async function mesuroVerifyCode() {
+  const token = (document.getElementById('authCode').value || '').replace(/\s/g, '');
+  if (!/^\d{6,10}$/.test(token)) { _authMsg('Enter the code from the email.'); return; }
+  const btn = document.getElementById('authCodeBtn');
+  btn.disabled = true; btn.textContent = 'Checking…'; _authMsg('');
+  const { error } = await sb.auth.verifyOtp({ email: MesuroAcct._email, token, type: 'email' });
+  btn.disabled = false; btn.textContent = 'Sign in with code';
+  if (error) _authMsg('That code did not work. Check it, or ask for a new email.');
+}
+async function mesuroSignOut() {
+  if (!sb) return;
+  t('account_signed_out');
+  await sb.auth.signOut();
+  mCloseSheets && mCloseSheets();
+  showToast('Signed out');
+}
+
+/* ── Measurements saved to the account ── */
+const _CS = { timer: null, sig: '', busy: false, nextId: null };
+const _uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+const _loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+// Downscale to CLOUD_MAX_SIDE and re-encode (WebP, JPEG where WebP encoding isn't supported).
+// The original size is kept so the image is restored at the same pixel size (measurements are in pixels).
+async function _compressPage(pg, imgEl) {
+  if (imgEl && imgEl._cloudPage) return imgEl._cloudPage;
+  const im = await _loadImg(pg.image);
+  const w = im.naturalWidth, h = im.naturalHeight;
+  const k = Math.min(1, CLOUD_MAX_SIDE / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, 0, 0, c.width, c.height);
+  let url = c.toDataURL('image/webp', CLOUD_QUALITY);
+  if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', CLOUD_QUALITY);
+  const out = { image: url, cloudOrig: k < 1 ? { w, h } : null };
+  if (imgEl) imgEl._cloudPage = out;
+  return out;
+}
+async function _thumb(src) {
+  const im = await _loadImg(src);
+  const k = Math.min(1, 160 / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+function cloudSaveSoon(delay) {
+  if (!sb || !MesuroAcct.user) return;
+  clearTimeout(_CS.timer);
+  _CS.timer = setTimeout(cloudSaveNow, delay == null ? 6000 : delay);
+}
+async function cloudSaveNow() {
+  clearTimeout(_CS.timer);
+  if (!sb || !MesuroAcct.session || !pages.length || _CS.busy) return;
+  if (mode === 'drag') { cloudSaveSoon(); return; }
+  const project = buildProjectData();
+  const count = project.pages.reduce((a, p) => a + ((p.measurements || []).length), 0);
+  if (!count) return;                                    // only projects with at least one measurement
+  const sig = _asSignature();
+  if (sig === _CS.sig) return;
+  const first = pages[0].imgEl;
+  if (!first._cloudId) { first._cloudId = _CS.nextId || _uuid(); _CS.nextId = null; }
+  _CS.busy = true;
+  try {
+    for (let i = 0; i < project.pages.length; i++) {
+      const c = await _compressPage(project.pages[i], pages[i] && pages[i].imgEl);
+      project.pages[i].image = c.image;
+      project.pages[i].cloudOrig = c.cloudOrig;
+    }
+    const body = {
+      id: first._cloudId, name: project.pages[0].label || 'Untitled', measurements: count,
+      thumb: await _thumb(project.pages[0].image), project,
+      license_key: localStorage.getItem('mesuro_license_key') || undefined,
+    };
+    const { data: s } = await sb.auth.getSession();
+    const res = await fetch(SB_URL + '/functions/v1/cloud-save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + (s.session && s.session.access_token) },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) { _CS.sig = sig; t('cloud_saved'); cloudLoadList(); }
+  } catch (e) { /* try again on the next change */ }
+  _CS.busy = false;
+}
+async function cloudLoadList() {
+  if (!sb || !MesuroAcct.user) return;
+  const { data, error } = await sb.from('cloud_projects')
+    .select('id,name,page_count,measurement_count,thumb,updated_at,storage_path')
+    .order('updated_at', { ascending: false }).limit(CLOUD_PRO);
+  if (!error) { MesuroAcct.list = data || []; _renderPlan(); }
+}
+async function cloudOpen(id) {
+  const row = (MesuroAcct.list || []).find(r => r.id === id);
+  if (!row) return;
+  mCloseSheets && mCloseSheets();
+  showToast('Opening…', 1500);
+  try {
+    const { data, error } = await sb.storage.from('projects').download(row.storage_path);
+    if (error) throw error;
+    const p = JSON.parse(await data.text());
+    for (const pg of p.pages) {                          // back to the original pixel size
+      if (!pg.cloudOrig) continue;
+      const im = await _loadImg(pg.image);
+      const c = document.createElement('canvas'); c.width = pg.cloudOrig.w; c.height = pg.cloudOrig.h;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      pg.image = c.toDataURL('image/jpeg', 0.92);
+      delete pg.cloudOrig;
+    }
+    _CS.nextId = id;                                     // further edits update this same saved project
+    t('cloud_open');
+    applyProjectData(p, row.name || 'Untitled');
+  } catch (e) { showToast('Could not open this measurement'); }
+}
+async function cloudDelete(id) {
+  if (!confirm('Delete this measurement from your account?')) return;
+  const { data: s } = await sb.auth.getSession();
+  await fetch(SB_URL + '/functions/v1/cloud-save/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + (s.session && s.session.access_token) },
+    body: JSON.stringify({ id }),
+  }).catch(() => {});
+  t('cloud_delete');
+  MesuroAcct.list = (MesuroAcct.list || []).filter(r => r.id !== id);
+  _renderPlan();
+}
+// HTML for the plan card (desktop panel + mobile sheet)
+MesuroAcct.cloudHTML = function () {
+  if (!MesuroAcct.user) return '';
+  const list = MesuroAcct.list;
+  const limit = isPro ? CLOUD_PRO : CLOUD_FREE;
+  const items = (list || []).slice(0, limit).map(r => `
+    <div class="cloud-item">
+      <button type="button" class="cloud-open" onclick="cloudOpen('${r.id}')" title="Open">
+        ${r.thumb ? `<img src="${_escA(r.thumb)}" alt="">` : '<span class="cloud-noimg"></span>'}
+        <span class="cloud-txt"><span class="cloud-name">${_escA(r.name || 'Untitled')}</span>
+        <span class="cloud-meta">${r.measurement_count} measurement${r.measurement_count === 1 ? '' : 's'} · ${typeof _ago === 'function' ? _ago(r.updated_at) : ''}</span></span>
+      </button>
+      <button type="button" class="cloud-del" onclick="cloudDelete('${r.id}')" aria-label="Delete">✕</button>
+    </div>`).join('');
+  return `<div class="cloud-box">
+    <div class="cloud-head">Saved in your account <span>${list ? list.length : '…'} / ${limit}</span></div>
+    ${list && !list.length ? `<div class="cloud-empty">Your last ${limit} measurements will appear here.</div>` : ''}
+    <div class="cloud-list">${items}</div>
+    ${!isPro && list && list.length >= CLOUD_FREE ? `<div class="cloud-empty">Older ones are replaced. Pro keeps your last ${CLOUD_PRO}.</div>` : ''}
+  </div>`;
+};
+</script>
 </body>
 </html>
