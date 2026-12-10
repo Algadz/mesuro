@@ -37,6 +37,9 @@ Deno.serve(async (req) => {
   const { data: ok } = await db.from("admin_tokens").select("hash").eq("hash", await sha256(token)).maybeSingle();
   if (!token || !ok) return new Response("forbidden", { status: 403 });
 
+  if (Date.now() >= Date.parse("2027-04-01T00:00:00Z")) {
+    return new Response(JSON.stringify({ skipped: "Lemon Squeezy is closed" }), { headers: { "Content-Type": "application/json" } });
+  }
   const apiKey = Deno.env.get("LS_API_KEY");
   if (!apiKey) return new Response(JSON.stringify({ error: "LS_API_KEY secret is not set" }), { status: 500 });
 

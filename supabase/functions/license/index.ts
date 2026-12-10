@@ -8,6 +8,9 @@
 //  - Licenses whose subscription lives in Stripe: this database (kept current by stripe-webhook).
 //  - Licenses still billed by Lemon Squeezy: Lemon Squeezy's public validate endpoint, cached here,
 //    until LS shuts down on 2027-03-31. If LS can't be reached, the cached row is used.
+//  - After the shutdown, a key whose subscription never moved to Stripe (e.g. PayPal) stays valid
+//    until the end of its last paid period (refreshed daily by ls-import until then), then expires.
+//    Keys without a subscription (one-time purchases) and keys marked lifetime stay valid.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -52,7 +55,19 @@ type License = {
   key: string; status: string; email: string | null; name: string | null;
   activation_limit: number; stripe_subscription_id: string | null;
   ls_checked_at: string | null; current_period_end: string | null; source: string;
+  ls_subscription_id: number | null; lifetime: boolean;
 };
+
+const GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+function effectiveStatus(lic: License): string {
+  if (lic.lifetime) return "active";
+  if (lic.stripe_subscription_id) return lic.status;            // kept current by stripe-webhook
+  if (Date.now() >= LS_SHUTDOWN && lic.ls_subscription_id && lic.status === "active") {
+    const end = lic.current_period_end ? Date.parse(lic.current_period_end) : 0;
+    if (end + GRACE_MS < Date.now()) return "expired";          // last paid period is over
+  }
+  return lic.status;
+}
 
 // Ask Lemon Squeezy about a key (no instance, so no activation slot is used) and cache it.
 async function refreshFromLemonSqueezy(key: string): Promise<"ok" | "unknown" | "unreachable"> {
@@ -105,7 +120,7 @@ async function getLicense(key: string): Promise<{ lic: License | null; lsUnreach
 
 function licenseOut(lic: License) {
   return {
-    status: lic.status,
+    status: effectiveStatus(lic),
     key: lic.key,
     activation_limit: lic.activation_limit,
     expires_at: lic.current_period_end,
@@ -142,9 +157,9 @@ Deno.serve(async (req) => {
     if (!lic) {
       return json({ activated: false, valid: false, error: "license_key not found.", license_key: null, meta: null }, 404, origin);
     }
-    if (lic.status !== "active") {
+    if (effectiveStatus(lic) !== "active") {
       return json({
-        activated: false, valid: false, error: `This license key is ${lic.status}.`,
+        activated: false, valid: false, error: `This license key is ${effectiveStatus(lic)}.`,
         license_key: licenseOut(lic), meta: meta(lic),
       }, 400, origin);
     }
