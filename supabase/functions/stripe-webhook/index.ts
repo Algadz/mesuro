@@ -28,7 +28,10 @@ const MESURO_PRODUCTS: string[] = [
   "ls-1037992-5a14b50d-97e9-49d6-b2ab-2cac5f46cad9",      // Mesuro Pro — Yearly (migrated)
   "ls-1037980-64f4944d-2536-4fde-912d-9bd4724a89e4",      // Mesuro Pro — Monthly (migrated)
 ];
-const MESURO_PAYMENT_LINKS: string[] = ["plink_1UlDnGCpGCprm2fEMvyn06ly"];
+const MESURO_PAYMENT_LINKS: string[] = [
+  "plink_1UlDy3CpGCprm2fEhxxjNewU",   // $29/year, VAT included (current)
+  "plink_1UlDnGCpGCprm2fEMvyn06ly",   // first link, VAT on top (retired)
+];
 const isMesuroSub = (sub: any) =>
   (sub.items?.data ?? []).some((it: any) => MESURO_PRODUCTS.includes(
     typeof it.price?.product === "string" ? it.price.product : it.price?.product?.id));

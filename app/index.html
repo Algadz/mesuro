@@ -2992,7 +2992,7 @@ function showProModal(source) {
   if (typeof PRO_PRICE_YEARLY !== 'undefined') {
     const pe = document.getElementById('proPlanYearlyPrice'), ps = document.getElementById('proPlanYearlySub');
     if (pe) pe.textContent = '$' + PRO_PRICE_YEARLY;
-    if (ps) ps.textContent = '$' + (PRO_PRICE_YEARLY / 12).toFixed(2) + '/mo, billed yearly · cancel anytime';
+    if (ps) ps.textContent = '$' + (PRO_PRICE_YEARLY / 12).toFixed(2) + '/mo, billed yearly, VAT included · cancel anytime';
   }
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -8132,7 +8132,7 @@ async function offerResume() {
 const SB_URL = 'https://soxelvkzgjuxyfymnsft.supabase.co';
 const SB_KEY = 'sb_publishable_ogdZyn79zFUsNySN47HdZw_SVWJMxfZ';
 const PRO_PRICE_YEARLY = 29;                         // shown in the app; the real price is the Stripe one
-const STRIPE_LINK_YEARLY = 'https://buy.stripe.com/aFacN4cDO4w593D4BZ3ks05';                       // Stripe Payment Link (Managed Payments), set at cutover
+const STRIPE_LINK_YEARLY = 'https://buy.stripe.com/bJe9AS47i9Qp0x7b0n3ks06';                       // Stripe Payment Link (Managed Payments), set at cutover
 const STRIPE_PORTAL_URL = 'https://billing.stripe.com/p/login/00waEWfQ0bYx5Rr9Wj3ks00';                        // Stripe customer portal login link, set at cutover
 const CLOUD_FREE = 3, CLOUD_PRO = 100;
 const CLOUD_MAX_SIDE = 2000, CLOUD_QUALITY = 0.8;
