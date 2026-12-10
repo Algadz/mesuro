@@ -62,7 +62,7 @@ async function linkCustomer(cust: any): Promise<string> {
   // Lemon Squeezy ids the migration tool may have stored in metadata
   const lsIds = Object.values(cust.metadata || {}).map(Number).filter((n) => Number.isInteger(n) && n > 0);
   const q = db.from("licenses").select("key, email, ls_customer_id")
-    .is("stripe_customer_id", null).eq("source", "lemonsqueezy");
+    .is("stripe_customer_id", null).eq("source", "lemonsqueezy").not("ls_subscription_id", "is", null);
   const { data } = await q;
   const match = (data ?? []).filter((r) =>
     (cust.email && r.email && r.email.toLowerCase() === String(cust.email).toLowerCase()) ||
@@ -106,6 +106,9 @@ async function handleCheckout(session: any): Promise<string> {
     ({ error } = await db.from("licenses").insert({ ...row, user_id: null }));
   }
   if (error) throw new Error(error.message);
+  // A new buyer is not a migrated subscriber: undo any email-based link made by customer.created.
+  await db.from("licenses").update({ stripe_customer_id: null })
+    .eq("stripe_customer_id", custId).eq("source", "lemonsqueezy").is("stripe_subscription_id", null);
   return row.user_id ? "pro attached to account" : "pro saved, waiting for sign-in with " + (email ? "that email" : "no email");
 }
 
