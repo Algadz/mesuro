@@ -23,8 +23,12 @@ const db = createClient(
 
 // This Stripe account also sells OnSketch, so only Mesuro objects are handled.
 // Filled in once the migration tool has created the Mesuro products / we've made the Payment Links.
-const MESURO_PRODUCTS: string[] = [];
-const MESURO_PAYMENT_LINKS: string[] = [];
+const MESURO_PRODUCTS: string[] = [
+  "prod_VmnL87sDnQj6vC",                                  // Mesuro Pro ($29/year, new customers)
+  "ls-1037992-5a14b50d-97e9-49d6-b2ab-2cac5f46cad9",      // Mesuro Pro — Yearly (migrated)
+  "ls-1037980-64f4944d-2536-4fde-912d-9bd4724a89e4",      // Mesuro Pro — Monthly (migrated)
+];
+const MESURO_PAYMENT_LINKS: string[] = ["plink_1UlDnGCpGCprm2fEMvyn06ly"];
 const isMesuroSub = (sub: any) =>
   (sub.items?.data ?? []).some((it: any) => MESURO_PRODUCTS.includes(
     typeof it.price?.product === "string" ? it.price.product : it.price?.product?.id));
