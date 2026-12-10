@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your account &mdash; Mesuro</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://mesu.ro/account/">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="1862fd90-e083-4d42-9a96-96b12e2cde74"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  .acct { max-width: 980px; padding-top: 32px; padding-bottom: 56px; }
+  .acct h1 { font-size: clamp(30px, 4vw, 40px); }
+  .acct-sub { color: var(--text-muted); margin: 8px 0 0; }
+  .acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+  @media (max-width: 720px) { .acct-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; letter-spacing: 0; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .row:last-of-type { border-bottom: 0; }
+  .row > span:first-child { color: var(--text-muted); }
+  .row > span:last-child { text-align: right; overflow-wrap: anywhere; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--bg-2); }
+  .badge.pro { background: var(--pro); color: #fff; }
+  .saved-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 36px 0 14px; flex-wrap: wrap; }
+  .saved-head h2 { margin: 0; font-size: 22px; }
+  .count { color: var(--text-muted); font-weight: 500; font-size: 15px; margin-left: 6px; }
+  .meter { height: 6px; background: var(--bg-2); border-radius: 99px; overflow: hidden; margin: -4px 0 18px; }
+  .meter i { display: block; height: 100%; background: var(--accent-fill); }
+  #q { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 14px; width: 220px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .item a.thumb { display: block; aspect-ratio: 4 / 3; background: var(--bg-2); }
+  .item a.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .item .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .item .name { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .name input { width: 100%; font: inherit; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); color: var(--text); }
+  .item .meta { font-size: 12.5px; color: var(--text-muted); }
+  .item .tools { display: flex; gap: 4px; margin-top: 6px; }
+  .tbtn { border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; cursor: pointer; text-decoration: none; }
+  .tbtn:hover { background: var(--bg-2); color: var(--text); }
+  .tbtn.open { color: var(--accent); font-weight: 600; }
+  .tbtn.del:hover { color: #e5484d; }
+  .empty { color: var(--text-muted); padding: 28px; text-align: center; border: 1px dashed var(--line-2); border-radius: 12px; }
+  .note { color: var(--text-muted); font-size: 13.5px; margin-top: 12px; }
+  .danger { margin-top: 40px; border-color: color-mix(in srgb, #e5484d 35%, var(--line)); }
+  .danger p { font-size: 14px; color: var(--text-soft); margin: 0 0 10px; }
+  .danger input { min-height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; width: 120px; }
+  .button.red { background: #e5484d; border-color: #e5484d; color: #fff; }
+  .button[disabled] { opacity: .45; cursor: not-allowed; }
+  .center { text-align: center; padding: 60px 0; }
+</style>
+</head>
+<body>
+<div class="site-header-bar">
+<header class="site-header shell">
+  <a class="brand" href="../" aria-label="Mesuro home"><svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M7 17.5v-4M12 17.5v-6M17 17.5v-4"/></svg>Mesuro</a>
+  <nav class="site-nav" aria-label="Primary">
+    <details class="nav-dropdown">
+      <summary><span class="d-only">Use cases</span><span class="m-only">Menu</span></summary>
+      <div class="nav-dropdown-menu">
+          <a href="../use-cases/sem-images/">Microscopy analysis<small>Calibrate from the scale bar, then measure features across a batch.</small></a>
+          <a href="../use-cases/cad-drawings/">CAD drawing analysis<small>Check dimensions on exported drawings without opening CAD.</small></a>
+          <a href="../use-cases/laser-alignment/">Industrial applications<small>Verify laser engraving offsets and calibration points.</small></a>
+          <a href="../use-cases/pdf-blueprints/">Floor plan measurement<small>Room areas, wall lengths and openings from scaled plans.</small></a>
+          <a href="../use-cases/known-object/">Photo measurement<small>Use a coin or card in the photo as the reference.</small></a>
+        <div class="menu-extra">
+          <a href="../pricing/">Pricing</a>
+          <a href="../faq/">FAQ</a>
+        </div>
+      </div>
+    </details>
+    <a href="../pricing/" data-umami-event="cta_view_pricing" data-umami-event-source="nav">Pricing</a>
+    <a href="../faq/">FAQ</a>
+    <a class="button primary small nav-cta" href="../app/?from=nav" data-umami-event="cta_open_app" data-umami-event-source="nav">Open app</a>
+  </nav>
+</header>
+</div>
+<main class="shell acct" id="main">
+  <div class="center" id="loading"><p class="acct-sub">Loading your account…</p></div>
+</main>
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../" aria-label="Mesuro home"><svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M7 17.5v-4M12 17.5v-6M17 17.5v-4"/></svg>Mesuro</a>
+        <p>Calibrated measurement for images and PDFs, in the browser. Your files stay on your device.</p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <a href="../app/?from=footer">Open app</a>
+        <a href="../app/?from=footer&amp;sample=technical-drawing">Try the sample</a>
+        <a href="../pricing/" data-umami-event="cta_view_pricing" data-umami-event-source="footer">Pricing</a>
+      </div>
+      <div>
+        <h2>Use cases</h2>
+      <a href="../use-cases/sem-images/">Microscopy analysis</a>
+      <a href="../use-cases/cad-drawings/">CAD drawing analysis</a>
+      <a href="../use-cases/laser-alignment/">Industrial applications</a>
+      <a href="../use-cases/pdf-blueprints/">Floor plan measurement</a>
+      <a href="../use-cases/known-object/">Photo measurement</a>
+      </div>
+      <div>
+        <h2>Help</h2>
+        <a href="../faq/">FAQ</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="mailto:hello@mesu.ro">hello@mesu.ro</a>
+      </div>
+    </div>
+    <div class="footer-base">&copy; 2026 Mesuro</div>
+  </div>
+</footer>
+<script>
+const SB_URL = 'https://soxelvkzgjuxyfymnsft.supabase.co';
+const SB_KEY = 'sb_publishable_ogdZyn79zFUsNySN47HdZw_SVWJMxfZ';
+const STRIPE_PORTAL_URL = 'https://billing.stripe.com/p/login/00waEWfQ0bYx5Rr9Wj3ks00';
+const CLOUD_FREE = 3, CLOUD_PRO = 100;
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { flowType: 'pkce', persistSession: true, storageKey: 'mesuro_auth' } });
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+const track = (n, d) => { try { window.umami && umami.track(n, d); } catch (e) {} };
+const S = { user: null, plan: null, list: [], q: '' };
+
+function fmtDate(d) { return d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+function ago(d) {
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago'; if (s < 86400 * 7) return Math.floor(s / 86400) + ' d ago';
+  return fmtDate(d);
+}
+function licenseKey() { try { return localStorage.getItem('mesuro_license_key') || ''; } catch (e) { return ''; } }
+function isPro() { return !!(S.plan && S.plan.pro) || !!licenseKey(); }
+function portalUrl() { return STRIPE_PORTAL_URL + (S.user.email ? '?prefilled_email=' + encodeURIComponent(S.user.email) : ''); }
+
+async function call(path, body) {
+  const { data } = await sb.auth.getSession();
+  const res = await fetch(SB_URL + '/functions/v1/cloud-save' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + (data.session && data.session.access_token) },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function signedOut() {
+  $('main').innerHTML = `<div class="center">
+    <h1>Your account</h1>
+    <p class="acct-sub">Sign in to see your plan and the measurements saved to your account.</p>
+    <div class="actions" style="justify-content:center;margin-top:24px">
+      <a class="button primary" href="../app/#signin">Sign in</a>
+      <a class="button" href="../app/">Open the app</a>
+    </div></div>`;
+}
+
+function render() {
+  const u = S.user, pro = isPro(), key = licenseKey(), p = S.plan || {};
+  const viaStripe = !!p.pro, limit = pro ? CLOUD_PRO : CLOUD_FREE;
+  const provider = (u.app_metadata && u.app_metadata.provider) === 'google' ? 'Google' : 'Email';
+  let planRows, planActions;
+  if (viaStripe) {
+    planRows = `<div class="row"><span>Plan</span><span><span class="badge pro">✦ Pro</span></span></div>
+      ${p.current_period_end ? `<div class="row"><span>${p.status === 'active' ? 'Renews' : 'Ends'}</span><span>${fmtDate(p.current_period_end)}</span></div>` : ''}`;
+    planActions = `<a class="button small" href="${esc(portalUrl())}" target="_blank" rel="noopener">Manage subscription</a>`;
+  } else if (key) {
+    planRows = `<div class="row"><span>Plan</span><span><span class="badge pro">✦ Pro</span></span></div>
+      <div class="row"><span>License key</span><span>••••${esc(key.slice(-4))} (this device)</span></div>`;
+    planActions = `<a class="button small" href="${esc(portalUrl())}" target="_blank" rel="noopener">Manage subscription</a>`;
+  } else {
+    planRows = `<div class="row"><span>Plan</span><span><span class="badge">Free</span></span></div>
+      <div class="row"><span>Saved measurements</span><span>Last ${CLOUD_FREE}</span></div>`;
+    planActions = `<a class="button pro small" href="../app/#pro" onclick="track('account_go_pro')">✦ Go Pro: $29/year</a>`;
+  }
+  const items = S.list.filter(r => !S.q || (r.name || '').toLowerCase().includes(S.q));
+  const grid = !S.list.length
+    ? `<div class="empty">Nothing saved yet. Measurements you make while signed in appear here automatically.<br><br><a class="button small primary" href="../app/">Open the app</a></div>`
+    : !items.length ? `<div class="empty">No measurement matches “${esc(S.q)}”.</div>`
+    : `<div class="grid">${items.map(r => `
+      <div class="item" data-id="${r.id}">
+        <a class="thumb" href="../app/?open=${r.id}" title="Open in Mesuro">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : ''}</a>
+        <div class="body">
+          <div class="name" title="${esc(r.name)}">${esc(r.name || 'Untitled')}</div>
+          <div class="meta">${r.measurement_count} measurement${r.measurement_count === 1 ? '' : 's'}${r.page_count > 1 ? ` · ${r.page_count} pages` : ''} · ${ago(r.updated_at)}</div>
+          <div class="tools">
+            <a class="tbtn open" href="../app/?open=${r.id}">Open</a>
+            <button class="tbtn" onclick="renameStart('${r.id}')">Rename</button>
+            <button class="tbtn del" onclick="del('${r.id}')">Delete</button>
+          </div>
+        </div>
+      </div>`).join('')}</div>`;
+
+  $('main').innerHTML = `
+    <h1>Your account</h1>
+    <p class="acct-sub">${esc(u.email)}</p>
+    <div class="acct-grid">
+      <section class="card"><h2>Account</h2>
+        <div class="row"><span>Email</span><span>${esc(u.email)}</span></div>
+        <div class="row"><span>Sign-in</span><span>${provider}</span></div>
+        <div class="row"><span>Member since</span><span>${fmtDate(u.created_at)}</span></div>
+        <div class="actions"><button class="button small" onclick="signOut()">Sign out</button></div>
+      </section>
+      <section class="card"><h2>Subscription</h2>${planRows}<div class="actions">${planActions}</div></section>
+    </div>
+    <div class="saved-head">
+      <h2>Saved measurements<span class="count">${S.list.length} / ${limit}</span></h2>
+      ${S.list.length > 6 ? `<input id="q" type="search" placeholder="Search by name" value="${esc(S.q)}" oninput="S.q=this.value.trim().toLowerCase();renderGrid()">` : ''}
+    </div>
+    <div class="meter"><i style="width:${Math.min(100, Math.round(100 * S.list.length / limit))}%"></i></div>
+    <div id="grid">${grid}</div>
+    <p class="note">${pro ? `Your last ${CLOUD_PRO} measurements are kept. Older ones are replaced automatically.`
+      : `The free plan keeps your last ${CLOUD_FREE}; older ones are replaced. <a href="../app/#pro">Pro keeps your last ${CLOUD_PRO}</a>.`}
+      Images are stored compressed (max 2000 px); measurements stay exact.</p>
+    <section class="card danger"><h2>Delete account</h2>
+      <p>Deletes your account and every measurement saved in it. This cannot be undone.${viaStripe ? ' <strong>Cancel your subscription first</strong> in <a href="' + esc(portalUrl()) + '" target="_blank" rel="noopener">Manage subscription</a>: deleting the account does not stop billing.' : ''}</p>
+      <div class="actions" style="align-items:center">
+        <input id="delc" placeholder="Type DELETE" autocomplete="off" oninput="$('delb').disabled=this.value!=='DELETE'">
+        <button id="delb" class="button small red" disabled onclick="deleteAccount()">Delete my account</button>
+      </div>
+    </section>`;
+}
+function renderGrid() {               // keep focus in the search box while typing
+  const q = $('q'), pos = q && q.selectionStart;
+  render();
+  const q2 = $('q'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) {} }
+}
+
+async function load() {
+  const [plan, list] = await Promise.all([
+    sb.rpc('my_plan'),
+    sb.from('cloud_projects').select('id,name,page_count,measurement_count,thumb,updated_at')
+      .order('updated_at', { ascending: false }).limit(CLOUD_PRO),
+  ]);
+  S.plan = plan.data || null;
+  S.list = list.data || [];
+  render();
+}
+
+function renameStart(id) {
+  const r = S.list.find(x => x.id === id), el = document.querySelector(`.item[data-id="${id}"] .name`);
+  if (!r || !el) return;
+  el.innerHTML = `<input maxlength="120" value="${esc(r.name || '')}">`;
+  const inp = el.querySelector('input'); inp.focus(); inp.select();
+  let done = false;
+  const finish = async save => {
+    if (done) return; done = true;
+    const name = inp.value.trim();
+    if (save && name && name !== r.name) {
+      const old = r.name; r.name = name; render();
+      try { await call('/rename', { id, name }); track('account_rename'); }
+      catch (e) { r.name = old; render(); alert('Could not rename. Please try again.'); }
+    } else render();
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
+  inp.onblur = () => finish(true);
+}
+async function del(id) {
+  const r = S.list.find(x => x.id === id);
+  if (!r || !confirm(`Delete “${r.name || 'Untitled'}” from your account?`)) return;
+  S.list = S.list.filter(x => x.id !== id); render();
+  try { await call('/delete', { id }); track('account_delete_item'); } catch (e) { load(); }
+}
+async function signOut() { await sb.auth.signOut(); try { localStorage.setItem('mesuro_account_pro', '0'); } catch (e) {} location.href = '../'; }
+async function deleteAccount() {
+  if ($('delc').value !== 'DELETE') return;
+  $('delb').disabled = true; $('delb').textContent = 'Deleting…';
+  try {
+    await call('/delete-account', { confirm: 'DELETE' });
+    track('account_deleted');
+    await sb.auth.signOut({ scope: 'local' });
+    try { localStorage.removeItem('mesuro_account_pro'); } catch (e) {}
+    $('main').innerHTML = `<div class="center"><h1>Account deleted</h1><p class="acct-sub">Your account and saved measurements have been removed.</p><div class="actions" style="justify-content:center"><a class="button" href="../">Back to Mesuro</a></div></div>`;
+  } catch (e) {
+    $('delb').disabled = false; $('delb').textContent = 'Delete my account';
+    alert('Could not delete the account. Please try again or write to privacy@mesu.ro.');
+  }
+}
+
+sb.auth.onAuthStateChange((event, session) => {
+  if (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
+  S.user = session && session.user || null;
+  if (!S.user) { signedOut(); return; }
+  setTimeout(() => load().catch(() => { $('main').innerHTML = '<div class="center"><p class="acct-sub">Could not load your account. Check your connection and reload.</p></div>'; }), 0);
+});
+</script>
+</body>
+</html>

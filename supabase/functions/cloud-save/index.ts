@@ -2,6 +2,8 @@
 // 3 for free accounts, 100 for Pro (account subscription, or an active license key sent along).
 // POST /cloud-save          { id, name, pages, measurements, thumb, project, license_key? }
 // POST /cloud-save/delete   { id }
+// POST /cloud-save/rename   { id, name }
+// POST /cloud-save/delete-account { confirm: "DELETE" }  removes saved files, saved rows and the account
 // Reading is done by the client directly (RLS on cloud_projects + the user's folder in the bucket).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -64,12 +66,40 @@ Deno.serve(async (req) => {
   if (raw.length > MAX_BYTES) return json({ error: "too_large" }, 413, origin);
   let body: any;
   try { body = JSON.parse(raw); } catch { return json({ error: "bad_json" }, 400, origin); }
+  const route = new URL(req.url).pathname;
+
+  if (route.endsWith("/delete-account")) {
+    if (body.confirm !== "DELETE") return json({ error: "confirm_required" }, 400, origin);
+    try {
+      for (let i = 0; i < 20; i++) {                      // the user's folder, 1000 files at a time
+        const { data: files } = await db.storage.from("projects").list(uid, { limit: 1000 });
+        if (!files?.length) break;
+        await db.storage.from("projects").remove(files.map((f) => `${uid}/${f.name}`));
+        if (files.length < 1000) break;
+      }
+      // cloud_projects rows cascade; licenses keep their billing record with user_id set to null
+      const { error } = await db.auth.admin.deleteUser(uid);
+      if (error) throw error;
+      return json({ ok: true }, 200, origin);
+    } catch (e) {
+      console.error(e);
+      return json({ error: "server_error" }, 500, origin);
+    }
+  }
+
   const id = String(body.id || "");
   if (!UUID.test(id)) return json({ error: "bad_id" }, 400, origin);
   const path = `${uid}/${id}.json`;
 
   try {
-    if (new URL(req.url).pathname.endsWith("/delete")) {
+    if (route.endsWith("/rename")) {
+      const name = String(body.name || "").trim().slice(0, 120);
+      if (!name) return json({ error: "bad_name" }, 400, origin);
+      const { error } = await db.from("cloud_projects").update({ name }).eq("id", id).eq("user_id", uid);
+      if (error) throw error;
+      return json({ ok: true }, 200, origin);
+    }
+    if (route.endsWith("/delete")) {
       await db.storage.from("projects").remove([path]);
       await db.from("cloud_projects").delete().eq("id", id).eq("user_id", uid);
       return json({ ok: true }, 200, origin);

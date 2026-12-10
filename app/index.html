@@ -2107,7 +2107,7 @@ function _planHTML() {
   const esc = v => String(v == null ? '' : v).replace(/[<>&"']/g, '');
   const cloud = A.cloudHTML ? A.cloudHTML() : '';
   const acct = user
-    ? `<div class="plan-sub">Signed in as ${esc(user.email)}</div>`
+    ? `<div class="plan-sub">Signed in as ${esc(user.email)} · <a href="../account/">Your account</a></div>`
     : '';
   const signLink = user
     ? `<button type="button" class="plan-link" onclick="mesuroSignOut()">Sign out</button>`
@@ -8222,6 +8222,12 @@ function mesuroManageUrl() {
   const email = (MesuroAcct.user && MesuroAcct.user.email) || '';
   return STRIPE_PORTAL_URL + (email ? '?prefilled_email=' + encodeURIComponent(email) : '');
 }
+// mesu.ro/app/?open=<id> (from the account page) opens a saved measurement; #signin opens sign-in
+(function () {
+  const u = new URL(location.href), id = u.searchParams.get('open');
+  if (id && /^[0-9a-f-]{36}$/i.test(id)) { MesuroAcct.openId = id; u.searchParams.delete('open'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  if (location.hash === '#signin') setTimeout(() => { history.replaceState(null, '', location.pathname + location.search); if (!MesuroAcct.user) mesuroOpenAuth('account_page'); }, 600);
+})();
 // mesu.ro/app/#pro (from the pricing page) opens the plan picker
 if (location.hash === '#pro') setTimeout(() => { history.replaceState(null, '', location.pathname + location.search); if (!isPro) showProModal('pricing_page'); }, 600);
 // back from Stripe: the webhook may take a few seconds
@@ -8386,7 +8392,8 @@ async function cloudSaveNow() {
       project.pages[i].cloudOrig = c.cloudOrig;
     }
     const body = {
-      id: first._cloudId, name: project.pages[0].label || 'Untitled', measurements: count,
+      id: first._cloudId, measurements: count,
+      name: ((MesuroAcct.list || []).find(r => r.id === first._cloudId) || {}).name || project.pages[0].label || 'Untitled',
       thumb: await _thumb(project.pages[0].image), project,
       license_key: localStorage.getItem('mesuro_license_key') || undefined,
     };
@@ -8406,6 +8413,7 @@ async function cloudLoadList() {
     .select('id,name,page_count,measurement_count,thumb,updated_at,storage_path')
     .order('updated_at', { ascending: false }).limit(CLOUD_PRO);
   if (!error) { MesuroAcct.list = data || []; _renderPlan(); }
+  if (MesuroAcct.openId) { const id = MesuroAcct.openId; MesuroAcct.openId = null; cloudOpen(id); }   // from mesu.ro/account/
 }
 async function cloudOpen(id) {
   const row = (MesuroAcct.list || []).find(r => r.id === id);
