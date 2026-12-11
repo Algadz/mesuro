@@ -1696,8 +1696,8 @@
 
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:16px">Mesuro is a free online image measurement tool. This page explains exactly what data we process, why, and for how long. We comply with GDPR / RGPD.</p>
 
-        <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">1. Your images and measurements stay on your device</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">All image processing, scale calibration, and measurement happens locally in your browser. <strong style="color:var(--text)">Your images, PDFs, project files, and measurements are never uploaded to any server.</strong> They are not transmitted, stored, indexed, or shared.</p>
+        <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">1. Your images and measurements stay on your device unless you sign in</h2>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">All image processing, scale calibration, and measurement happens locally in your browser. <strong style="color:var(--text)">Without an account, your images, PDFs, project files, and measurements are never uploaded to any server.</strong> If you choose to sign in, your recent projects (images reduced to 2000 px, with their measurements) are saved privately to your account so you can reopen them on any device: the last 3 on a free account, 100 with Pro. You can delete them anytime on your account page. Full details in the <a href="../privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">2. Daily-limit enforcement (free tier)</h2>
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:8px">The free tier is limited to 20 measurements per day per device (25 when signed in to a free account). To enforce this without requiring an account, we generate a privacy-preserving device fingerprint hash (FingerprintJS open source). This hash is sent to our Cloudflare Worker along with the current measurement count.</p>
@@ -2104,7 +2104,7 @@ function _updOptbar(st) {
     bar.classList.remove('has-tool');
   }
   let html = '';
-  if (!st.hasImg) html = 'Open an image or PDF (top left), or drop a file on the canvas. Everything stays on your device.';
+  if (!st.hasImg) html = 'Open an image or PDF (top left), or drop a file on the canvas.' + (window.MesuroAcct && MesuroAcct.user ? ' Your measurements are saved to your account.' : ' Everything stays on your device.');
   else if (!key) html = (st.hasSc ? '' : '<b>First:</b> set the scale <kbd>S</kbd> so results are in real units. &nbsp;·&nbsp; ')
     + 'Tools: <kbd>L</kbd> distance <kbd>D</kbd> diameter <kbd>A</kbd> angle <kbd>R</kbd> area <kbd>P</kbd> path <kbd>N</kbd> note &nbsp;·&nbsp; <kbd>Esc</kbd> stop &nbsp;·&nbsp; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo';
   idle.innerHTML = html;
@@ -8245,6 +8245,7 @@ async function mesuroRefreshAccount() {
 
 if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
+    const wasSignedIn = !!MesuroAcct.user;
     MesuroAcct.session = session || null;
     MesuroAcct.user = (session && session.user) || null;
     MesuroAcct.ready = true;
@@ -8257,7 +8258,10 @@ if (sb) {
       return;
     }
     if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
-      if (event === 'SIGNED_IN') { t('account_signed_in'); mesuroCloseAuth(); mesuroCloseNudge(); }
+      if (event === 'SIGNED_IN' && !wasSignedIn) {          // supabase also emits SIGNED_IN when a tab regains focus
+        mesuroTrackSignIn(MesuroAcct.user);
+        mesuroCloseAuth(); mesuroCloseNudge();
+      }
       setTimeout(mesuroRefreshAccount, 0);       // don't call Supabase inside the callback
       setTimeout(() => cloudSaveSoon(1500), 0);
     }
@@ -8319,9 +8323,20 @@ if (location.hash === '#pro') setTimeout(() => { history.replaceState(null, '', 
 })();
 
 /* ── Sign-in dialog ── */
+// Sign-in / account-creation analytics. The source survives the Google redirect via sessionStorage.
+function mesuroTrackSignIn(u) {
+  if (!u) return;
+  let source = 'unknown';
+  try { source = sessionStorage.getItem('mesuro_auth_source') || 'unknown'; sessionStorage.removeItem('mesuro_auth_source'); } catch (e) {}
+  const method = (u.app_metadata && u.app_metadata.provider) || 'email';
+  const isNew = u.created_at && Date.now() - new Date(u.created_at).getTime() < 15 * 60 * 1000;
+  t('account_signed_in', { method, source, new_account: !!isNew });
+  if (isNew) t('account_created', { method, source });
+}
 function mesuroOpenAuth(reason) {
   if (!sb) { showToast('Sign-in is unavailable right now'); return; }
   t('account_signin_open', { source: reason || 'unknown' });
+  try { sessionStorage.setItem('mesuro_auth_source', reason || 'unknown'); } catch (e) {}
   let m = document.getElementById('authModal');
   if (!m) {
     m = document.createElement('div');
@@ -8484,7 +8499,7 @@ async function cloudSaveNow() {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const out = await res.json().catch(() => ({}));
-    _CS.sig = sig; t('cloud_saved');
+    _CS.sig = sig; t('cloud_saved', { first: !(MesuroAcct.list && MesuroAcct.list.length) });
     MesuroAcct.cloud = { id: first._cloudId, state: 'saved', at: new Date() };
     if (out.removed && !out.pro) {
       t('cloud_limit_replaced');

@@ -349,11 +349,17 @@ async function deleteAccount() {
 
 sb.auth.onAuthStateChange((event, session) => {
   if (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
+  const wasSignedIn = !!S.user;
+  if (event === 'SIGNED_IN' && wasSignedIn) return;     // supabase also emits SIGNED_IN when the tab regains focus
   S.user = session && session.user || null;
   if (window.mesuroChipRefresh) setTimeout(mesuroChipRefresh, 0);
   if (!S.user) { signedOut(); return; }
   if (event === 'SIGNED_IN') {
-    track('account_signed_in');
+    const u = S.user, method = (u.app_metadata && u.app_metadata.provider) || 'email';
+    const isNew = u.created_at && Date.now() - new Date(u.created_at).getTime() < 15 * 60 * 1000;
+    const source = 'account_page' + (NEXT ? ':' + NEXT : '');
+    track('account_signed_in', { method, source, new_account: !!isNew });
+    if (isNew) track('account_created', { method, source });
     try { sessionStorage.removeItem('mesuro_next'); } catch (e) {}
     if (NEXT) { location.href = NEXT; return; }
   }

@@ -24,7 +24,7 @@
 {"@type":"Question","name":"How do I calibrate scale?","acceptedAnswer":{"@type":"Answer","text":"Draw a line over an object with a known size, then enter the real-world value and unit. Mesuro uses that reference to convert pixel distances into calibrated measurements."}},
 {"@type":"Question","name":"Can I apply one scale to multiple images?","acceptedAnswer":{"@type":"Answer","text":"Yes. If several loaded images share the same scale, calibrate once and apply that scale across the batch."}},
 {"@type":"Question","name":"How accurate are Mesuro measurements?","acceptedAnswer":{"@type":"Answer","text":"Accuracy depends on calibration quality, source resolution and point placement. Use the longest reliable reference available and place points carefully for best results."}},
-{"@type":"Question","name":"Are files uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Images, PDFs and measurements stay on your device while you work in the browser."}},
+{"@type":"Question","name":"Are files uploaded?","acceptedAnswer":{"@type":"Answer","text":"Not without an account: images, PDFs and measurements stay on your device while you work in the browser. If you choose to sign in, your recent projects (images reduced to 2000 px, with their measurements) are saved privately to your account so you can reopen them on any device."}},
 {"@type":"Question","name":"Can Mesuro measure PDF files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Mesuro opens PDF files directly, including multi-page documents, and supports annotated PDF and CSV exports."}},
 {"@type":"Question","name":"Does Mesuro work offline?","acceptedAnswer":{"@type":"Answer","text":"Once the app has loaded in the browser, the measurement workflow can continue locally without uploading files."}},
 {"@type":"Question","name":"Is Mesuro free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Mesuro is free for up to 20 measurements each day, or 25 with a free account, which also keeps your last 3 measurements so you can reopen them on any device. Mesuro Pro removes the daily cap and keeps your last 100."}},
@@ -83,8 +83,8 @@
 
   <section class="faq-section" id="privacy">
     <h2>Privacy</h2>
-    <details open><summary>Are files uploaded?</summary><p>No. Images, PDFs, annotations and measurements stay on your device while you work.</p></details>
-    <details><summary>Is processing local-only?</summary><p>Yes. The measurement workflow runs in the browser. Mesuro only stores a short-lived device fingerprint hash for free-tier limit enforcement; the actual files never leave your device.</p></details>
+    <details open><summary>Are files uploaded?</summary><p>Not without an account: images, PDFs, annotations and measurements stay on your device while you work. If you choose to sign in, your recent projects (images reduced to 2000 px, with their measurements) are saved privately to your account so you can reopen them on any device. You can delete them anytime on your <a href="../account/">account page</a>.</p></details>
+    <details><summary>Is processing local-only?</summary><p>Yes. The measurement workflow runs in the browser. Without an account, Mesuro only stores a short-lived device fingerprint hash for free-tier limit enforcement and your files never leave your device. With an account, your recent projects are also saved to it (see <a href="../privacy/">privacy policy</a>).</p></details>
     <details><summary>Is my work kept if I close the tab?</summary><p>Yes. Your current images, scale and measurements are saved in your browser as you work, and Mesuro offers to resume them next time. They are stored only on your device. You can turn autosave off or delete the saved work from the Autosave panel in the app.</p></details>
     <details><summary>Does Mesuro work offline?</summary><p>Once the app page has loaded, the measurement workflow can continue locally. File processing itself does not require an upload round trip.</p></details>
   </section>
