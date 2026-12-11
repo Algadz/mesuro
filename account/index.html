@@ -161,8 +161,15 @@ async function call(path, body) {
   return res.json();
 }
 
-const NEXT = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/[a-z0-9\-\/]*$/i.test(n) && !n.startsWith('//') ? n : ''; })();
-const REDIRECT = location.origin + '/account/' + (NEXT ? '?next=' + encodeURIComponent(NEXT) : '');
+// Page to go back to after signing in. Kept in sessionStorage so the redirect URL stays exactly /account/
+// (the URL Supabase allows).
+const NEXT = (() => {
+  const ok = n => /^\/[a-z0-9\-\/]*$/i.test(n) && !n.startsWith('//') && n !== '/account/';
+  let n = new URLSearchParams(location.search).get('next') || '';
+  try { if (ok(n)) sessionStorage.setItem('mesuro_next', n); else n = sessionStorage.getItem('mesuro_next') || ''; } catch (e) {}
+  return ok(n) ? n : '';
+})();
+const REDIRECT = location.origin + '/account/';
 let EMAIL = '';
 function signedOut() {
   track('account_signin_view');
@@ -345,8 +352,12 @@ sb.auth.onAuthStateChange((event, session) => {
   S.user = session && session.user || null;
   if (window.mesuroChipRefresh) setTimeout(mesuroChipRefresh, 0);
   if (!S.user) { signedOut(); return; }
-  if (event === 'SIGNED_IN') { track('account_signed_in'); if (NEXT && NEXT !== '/account/') { location.href = NEXT; return; } }
-  if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + (NEXT ? '?next=' + encodeURIComponent(NEXT) : ''));
+  if (event === 'SIGNED_IN') {
+    track('account_signed_in');
+    try { sessionStorage.removeItem('mesuro_next'); } catch (e) {}
+    if (NEXT) { location.href = NEXT; return; }
+  }
+  if (location.search) history.replaceState(null, '', location.pathname);
   setTimeout(() => load().catch(() => { $('main').innerHTML = '<div class="center"><p class="acct-sub">Could not load your account. Check your connection and reload.</p></div>'; }), 0);
 });
 </script>
