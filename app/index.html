@@ -1420,6 +1420,39 @@
   .rc-btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
   .rc-btn.primary:hover:not(:disabled) { background: var(--accent-fill); filter: brightness(1.08); }
   #sbSave { display: inline-flex; align-items: center; gap: 6px; }
+  #sbSave.cloud::before { background: var(--accent); }
+  #sbSignin { color: var(--accent); font-weight: 600; }
+  #sbSignin[hidden], #sbPriv[hidden] { display: none; }
+  .rc-acct { white-space: normal; margin-top: 4px; }
+  .rc-acct a { color: var(--accent); font-weight: 600; }
+  #dzRecent { position: relative; z-index: 5; width: min(620px, calc(100% - 32px)); margin-top: 18px; cursor: default; color: var(--text); text-align: left; }
+  #dzRecent:empty { display: none; }
+  .dzr-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 600; color: var(--text-soft); margin-bottom: 8px; }
+  .dzr-head a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 12.5px; }
+  .dzr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .dzr-item { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--border-soft); border-radius: 10px; overflow: hidden; background: var(--panel); color: var(--text); cursor: pointer; font-family: inherit; text-align: left; }
+  .dzr-item:hover { border-color: var(--accent); }
+  .dzr-item img, .dzr-item .dzr-noimg { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--field); }
+  .dzr-item b { font-size: 12px; font-weight: 600; padding: 6px 8px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dzr-item small { font-size: 11px; color: var(--text-muted); padding: 1px 8px 7px; }
+  .dzr-cta { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 12px; background: var(--panel); font-size: 12.5px; color: var(--text-soft); line-height: 1.45; }
+  .dzr-cta b { color: var(--text); }
+  .dzr-txt { flex: 1; min-width: 0; }
+  .dzr-cta button { flex: 0 0 auto; width: auto; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--accent-fill); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; }
+  @media (max-width: 767px) { .dzr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dzr-grid .dzr-item:nth-child(n+3) { display: none; } .dzr-cta { flex-direction: column; align-items: stretch; text-align: center; } }
+  #nudgeCard { position: fixed; right: 18px; bottom: 44px; z-index: 1500; width: min(340px, calc(100vw - 24px)); padding: 16px 16px 14px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--float-shadow); animation: nudgeIn .25s ease-out; }
+  @keyframes nudgeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #nudgeCard .nc-title { font-size: 14.5px; font-weight: 650; margin: 0 22px 4px 0; }
+  #nudgeCard .nc-sub { font-size: 12.5px; color: var(--text-soft); line-height: 1.5; }
+  #nudgeCard .nc-actions { display: flex; gap: 8px; margin-top: 12px; }
+  #nudgeCard .nc-x { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; font-size: 13px; }
+  @media (max-width: 767px) { #nudgeCard { left: 12px; right: 12px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); } }
+  #btnAcct[hidden] { display: none; }
+  @media (max-width: 767px) { #btnAcct:not(.signed-in) { display: none; } }
+  #btnAcct.signed-in { width: 30px; height: 30px; min-width: 0; padding: 0; border-radius: 50%; background: rgba(29,158,117,.14); color: var(--accent); font-weight: 700; justify-content: center; }
+  .cloud-ren { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  .cloud-ren:hover { background: var(--panel-2); color: var(--text); }
+  .dc-link { display: block; margin-top: 6px; background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; }
   #sbSave[hidden] { display: none; }
   #sbSave::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); }
   #sbSave.saved::before { background: var(--accent); }
@@ -1521,6 +1554,9 @@
     <div class="group g-plan free-only" aria-label="Plan">
       <button type="button" class="tbtn gopro" id="btnGoPro" onclick="showProModal('topbar')" data-tip="Unlimited measurements every day">✦ <span class="plbl">Go Pro</span><span class="plbl-s">Pro</span></button>
     </div>
+    <div class="group g-acct" aria-label="Account">
+      <button type="button" class="tbtn tbtn-text" id="btnAcct" onclick="mesuroAcctButton()" hidden>Sign in</button>
+    </div>
     <div class="group g-theme" aria-label="Preferences">
       <button type="button" class="tbtn" id="btnTheme" onclick="toggleTheme()" data-tip="Light / dark theme" aria-label="Toggle light or dark theme"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon" d="M20.5 14A8.5 8.5 0 1 1 10 3.5a6.5 6.5 0 0 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
     </div>
@@ -1595,6 +1631,7 @@
         <div class="dz-step"><b>4</b><span>Export result</span></div>
       </div>
       <div id="dzPrivacy">Files stay on your device.</div>
+      <div id="dzRecent" class="no-dz"></div>
       <input type="file" id="mFileInput" accept="image/*,.pdf,application/pdf" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
     </div>
     <canvas id="cv"></canvas>
@@ -1663,7 +1700,7 @@
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">All image processing, scale calibration, and measurement happens locally in your browser. <strong style="color:var(--text)">Your images, PDFs, project files, and measurements are never uploaded to any server.</strong> They are not transmitted, stored, indexed, or shared.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">2. Daily-limit enforcement (free tier)</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:8px">The free tier is limited to 20 measurements per day per device. To enforce this without requiring an account, we generate a privacy-preserving device fingerprint hash (FingerprintJS open source). This hash is sent to our Cloudflare Worker along with the current measurement count.</p>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:8px">The free tier is limited to 20 measurements per day per device (25 when signed in to a free account). To enforce this without requiring an account, we generate a privacy-preserving device fingerprint hash (FingerprintJS open source). This hash is sent to our Cloudflare Worker along with the current measurement count.</p>
         <ul style="margin:4px 0 12px 18px;font-size:13px;color:var(--text-soft)">
           <li style="margin-bottom:5px"><strong style="color:var(--text)">What we store:</strong> the fingerprint hash, a date key (your local day), and the measurement count.</li>
           <li style="margin-bottom:5px"><strong style="color:var(--text)">What we do NOT store:</strong> your IP address, image contents, measurements, name, or email.</li>
@@ -1903,10 +1940,11 @@
 
   <!-- ===== Status bar (desktop) ===== -->
   <footer id="statusbar" class="no-dz">
-    <span class="sb-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Files stay on your device</span></span>
+    <span class="sb-item" id="sbPriv"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Files stay on your device</span></span>
     <span class="sb-item" id="sbPage"></span>
     <span class="sb-item" id="sbPlan"></span>
     <button type="button" class="sb-link sb-save" id="sbSave" onclick="mOpenSheet('saveSheet')" hidden></button>
+    <button type="button" class="sb-link" id="sbSignin" onclick="mesuroOpenAuth('statusbar')" hidden>Sign in to keep it</button>
     <span class="spacer"></span>
     <a href="../">Home</a>
     <a href="../faq/">FAQ</a>
@@ -2135,7 +2173,7 @@ function _planHTML() {
       <button type="button" class="plan-btn pro" onclick="mAct(()=>showProModal('plan_card'))">✦ Go Pro — unlimited</button>
       ${signLink}
       <button type="button" class="plan-link" onclick="openLicenseEntry('plan_card')">Have a license key?</button>
-    </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in to keep your last 3 measurements in your account.</div>`}`;
+    </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in free: ${FREE_DAILY_SIGNED_IN} measurements a day and your last 3 saved to your account.</div>`}`;
 }
 function _renderPlan() {
   const html = _planHTML();
@@ -2820,7 +2858,8 @@ const LS_CHECKOUT_YEARLY  = 'https://mesuro.lemonsqueezy.com/checkout/buy/5a14b5
      - Server is strict: count never decreases; cache-clear cannot reset it. */
 
 const _WORKER_URL = 'https://api.mesu.ro';
-const FREE_DAILY_LIMIT = 20;
+const FREE_DAILY_BASE = 20, FREE_DAILY_SIGNED_IN = 25;      // a free account gets 5 more a day
+let FREE_DAILY_LIMIT = (function () { try { return localStorage.getItem('mesuro_auth') ? FREE_DAILY_SIGNED_IN : FREE_DAILY_BASE; } catch (e) { return FREE_DAILY_BASE; } })();
 const _SYNC_DEBOUNCE_MS = 10000;
 const _LS_DAILY_KEY = 'mesu_daily_meas';
 
@@ -2855,8 +2894,8 @@ function _setDailyState(state) {
 function _dailyCount() { return _getDailyState().count; }
 function _dailyRemaining() { return Math.max(0, FREE_DAILY_LIMIT - _dailyCount()); }
 function _dailyCapped() {
-  const s = _getDailyState();
-  return s.capped || s.count >= FREE_DAILY_LIMIT;
+  // the server caps at the base limit; the account bonus is applied here
+  return _getDailyState().count >= FREE_DAILY_LIMIT;
 }
 
 /** Milliseconds remaining until the next local midnight (when the daily counter auto-resets). */
@@ -2976,7 +3015,8 @@ function showProModal(source) {
     const cappedSource = (source === 'measurement_cap' || source === 'counter');
     if (cappedSource && _dailyCapped()) {
       const resetIn = _formatResetIn(_msUntilLocalMidnight());
-      sub.textContent = `You've used today's ${FREE_DAILY_LIMIT} free measurements. They reset in ${resetIn}, or unlock unlimited now.`;
+      sub.textContent = `You've used today's ${FREE_DAILY_LIMIT} free measurements. They reset in ${resetIn}, or unlock unlimited now.`
+        + (window.MesuroAcct && !MesuroAcct.user && FREE_DAILY_LIMIT < FREE_DAILY_SIGNED_IN ? ` A free account also gives you ${FREE_DAILY_SIGNED_IN - FREE_DAILY_BASE} more a day.` : '');
     } else {
       sub.textContent = 'Pick the plan that fits how you work.';
     }
@@ -3038,7 +3078,9 @@ function _renderDailyCounter() {
       dc.innerHTML =
         '<div class="dc-title">Daily limit reached</div>' +
         `<div class="dc-sub">You've used your ${FREE_DAILY_LIMIT} free measurements today. Resets in ${resetIn}, or unlock unlimited now.</div>` +
-        '<button class="dc-btn" type="button" onclick="showProModal(\'counter\')">Mesuro Pro — Unlimited →</button>';
+        '<button class="dc-btn" type="button" onclick="showProModal(\'counter\')">Mesuro Pro — Unlimited →</button>' +
+        (window.MesuroAcct && !MesuroAcct.user && FREE_DAILY_LIMIT < FREE_DAILY_SIGNED_IN
+          ? `<button class="dc-link" type="button" onclick="mesuroOpenAuth('cap_bonus')">Sign in free: ${FREE_DAILY_SIGNED_IN - FREE_DAILY_BASE} more today →</button>` : '');
     } else {
       dc.className = remaining <= 3 ? 'warn' : '';
       const label = remaining === 1 ? '1 measurement left today' : `${remaining} measurements left today`;
@@ -3081,6 +3123,7 @@ function addMeasurement(obj) {
   if (!_sessionMeasured) {
     _sessionMeasured = true;
     t('first_measurement', { source: _appSource, type: obj.type || 'unknown' });
+    setTimeout(() => window.mesuroNudge && mesuroNudge('first'), 2500);
   }
   // Increment cumulative daily counter for free users
   if (!isPro) {
@@ -6248,6 +6291,7 @@ function exportImg() {
   // Free and Pro: no watermark — full feature parity for image exports
   ec.toBlob(b => { if(!b)return; const u=URL.createObjectURL(b); const a=document.createElement('a'); a.download=`mesuro-${_ts()}.${fmt}`; a.href=u; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000); }, mime, quality);
   t('export_img', { format: fmt, meas_count: meas.length });
+  setTimeout(() => window.mesuroNudge && mesuroNudge('export'), 1500);
   _trackFirstExport('image');
 }
 
@@ -6826,6 +6870,7 @@ function confirmPdfExport() {
   closePdfTitleModal();
   saveCurrentPageState();
   t('export_pdf');
+  setTimeout(() => window.mesuroNudge && mesuroNudge('export'), 1500);
   _trackFirstExport('pdf');
   _doExportPDF(title, note);
 }
@@ -6914,6 +6959,7 @@ function exportCSV() {
   saveCurrentPageState();
   if (!pages.some(p => p.meas.length)) { if (!meas.length) return; }
   t('export_csv');
+  setTimeout(() => window.mesuroNudge && mesuroNudge('export'), 1500);
   _trackFirstExport('csv');
   const rows=[['page','source','#','type','value','value2','unit','px_value','px_value2']];
   const allPages = pages.length ? pages : [{ label: '', meas, scFactor, scPx, scUnit }];
@@ -7139,6 +7185,7 @@ function exportDXF() {
   const r = buildDXF();
   if (!r) return;
   t('export_dxf', { count: r.count });
+  setTimeout(() => window.mesuroNudge && mesuroNudge('export'), 1500);
   _trackFirstExport('dxf');
   const blob = new Blob([r.text], { type: 'application/dxf' });
   const u = URL.createObjectURL(blob); const a = document.createElement('a');
@@ -7165,6 +7212,7 @@ async function loadRequestedSample() {
     if (!res.ok) return;
     const project = await res.json();
     applyProjectData(project, 'technical-drawing-measurement-sample.mesuro');
+    window._mesuroSample = true;   // don't save the untouched sample to the account
     t('sample_open', { sample: 'technical-drawing-project' });
   } catch(e) {}
 }
@@ -8046,12 +8094,31 @@ function _asRender() {
   else if (_AS.state === 'error') { short = 'Not saved'; long = 'Could not save in this browser (storage full or blocked). Use Save project to keep a copy.'; }
   else if (_AS.state === 'saved') { short = 'Saved in this browser'; long = 'Last saved at ' + _hhmm(_AS.savedAt) + '.'; }
   else { short = 'Autosave on'; long = 'Your work will be saved here as soon as you open an image.'; }
+  const A = window.MesuroAcct || {}, C = A.cloud || {};
+  const curId = typeof pages !== 'undefined' && pages[0] && pages[0].imgEl && pages[0].imgEl._cloudId;
+  let cls = on ? _AS.state : 'off';
+  if (A.user && C.id && C.id === curId) {
+    cls = C.state === 'saving' ? 'saving' : C.state === 'error' ? 'error' : 'cloud';
+    short = C.state === 'saving' ? 'Saving to your account…' : C.state === 'error' ? 'Not saved to your account' : 'Saved to your account';
+    long = C.state === 'saved' ? 'Saved to your account at ' + _hhmm(C.at) + '. Open it from any device.' : long;
+  } else if (A.user) {
+    if (_AS.state === 'saved') short = 'Saved in this browser';
+    long += ' Measurements are saved to your account as soon as you make one.';
+  } else if (_AS.state === 'saved') {
+    short = 'Saved on this device only';
+    long = 'Saved in this browser only. Sign in to keep it in your account and open it on any device.';
+  }
+  const hasImg = typeof img !== 'undefined' && !!img;
   const sb = document.getElementById('sbSave');
   if (sb) {
-    sb.hidden = !(typeof img !== 'undefined' && img);
-    sb.className = 'sb-link sb-save ' + (on ? _AS.state : 'off');
+    sb.hidden = !hasImg;
+    sb.className = 'sb-link sb-save ' + cls;
     sb.textContent = short; sb.title = long;
   }
+  const si = document.getElementById('sbSignin'); if (si) si.hidden = !hasImg || !!A.user || !A.ready;
+  const pv = document.getElementById('sbPriv'); if (pv) pv.hidden = !!A.user;
+  const dp = document.getElementById('dzPrivacy');
+  if (dp) dp.textContent = A.user ? 'Signed in · your measurements are saved to your account.' : 'Files stay on your device.';
   const ms = document.getElementById('mAutosaveState'); if (ms) ms.textContent = on ? (_AS.state === 'saved' ? 'Saved ' + _hhmm(_AS.savedAt) : _AS.state === 'error' ? 'Not saved' : 'On') : 'Off';
   const st = document.getElementById('saveStatus'); if (st) { st.textContent = long; st.className = 'save-status ' + (on ? _AS.state : 'off'); }
   const tg = document.getElementById('saveToggle'); if (tg) tg.checked = on;
@@ -8094,6 +8161,7 @@ async function offerResume() {
       <div class="rc-title">Continue where you left off</div>
       <div class="rc-meta"><span class="rc-name">${name}</span>${n > 1 ? ` + ${n - 1} more page${n > 2 ? 's' : ''}` : ''}</div>
       <div class="rc-meta">${count} measurement${count === 1 ? '' : 's'} · saved ${_ago(session.savedAt)}</div>
+      ${!(window.MesuroAcct && MesuroAcct.user) && !localStorage.getItem('mesuro_auth') ? `<div class="rc-meta rc-acct">Only in this browser. <a href="#" onclick="event.preventDefault();mesuroOpenAuth('resume_card')">Sign in</a> to keep it in your account.</div>` : ''}
       <div class="rc-actions">
         <button type="button" class="rc-btn primary" id="rcResume">Resume</button>
         <button type="button" class="rc-btn" id="rcDiscard">Discard</button>
@@ -8179,6 +8247,9 @@ if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     MesuroAcct.session = session || null;
     MesuroAcct.user = (session && session.user) || null;
+    MesuroAcct.ready = true;
+    FREE_DAILY_LIMIT = MesuroAcct.user ? FREE_DAILY_SIGNED_IN : FREE_DAILY_BASE;
+    setTimeout(() => { if (typeof _renderDailyCounter === 'function') _renderDailyCounter(); _asRender(); renderDzRecent(); renderAcctButton(); }, 0);
     if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session)) {
       MesuroAcct.pro = false; MesuroAcct.list = null;
       try { localStorage.setItem('mesuro_account_pro', '0'); } catch (e) {}
@@ -8186,7 +8257,7 @@ if (sb) {
       return;
     }
     if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
-      if (event === 'SIGNED_IN') { t('account_signed_in'); mesuroCloseAuth(); }
+      if (event === 'SIGNED_IN') { t('account_signed_in'); mesuroCloseAuth(); mesuroCloseNudge(); }
       setTimeout(mesuroRefreshAccount, 0);       // don't call Supabase inside the callback
       setTimeout(() => cloudSaveSoon(1500), 0);
     }
@@ -8283,7 +8354,7 @@ function mesuroOpenAuth(reason) {
   const sub = document.getElementById('authSub');
   sub.textContent = reason === 'subscribe'
     ? `Mesuro Pro is linked to your account, so it works on all your devices. After signing in you'll go straight to payment ($${PRO_PRICE_YEARLY}/year).`
-    : `Your last ${CLOUD_FREE} measurements are kept in your account (${CLOUD_PRO} with Pro), so you can reopen them on any device.`;
+    : `Free account: ${FREE_DAILY_SIGNED_IN} measurements a day instead of ${FREE_DAILY_BASE}, and your last ${CLOUD_FREE} measurements saved so you can reopen them on any device (${CLOUD_PRO} with Pro).`;
   mesuroAuthBack();
   m.style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -8382,9 +8453,17 @@ async function cloudSaveNow() {
   if (!count) return;                                    // only projects with at least one measurement
   const sig = _asSignature();
   if (sig === _CS.sig) return;
+  if (window._mesuroSample) {                           // sample: only once the user changes something
+    if (!window._mesuroSampleSig) { window._mesuroSampleSig = sig; return; }
+    if (sig === window._mesuroSampleSig) return;
+    window._mesuroSample = false;
+  }
   const first = pages[0].imgEl;
   if (!first._cloudId) { first._cloudId = _CS.nextId || _uuid(); _CS.nextId = null; }
   _CS.busy = true;
+  const known = (MesuroAcct.list || []).some(r => r.id === first._cloudId);
+  const evict = !isPro && !known && MesuroAcct.list && MesuroAcct.list.length >= CLOUD_FREE ? MesuroAcct.list[MesuroAcct.list.length - 1] : null;
+  MesuroAcct.cloud = { id: first._cloudId, state: 'saving' }; _asRender();
   try {
     for (let i = 0; i < project.pages.length; i++) {
       const c = await _compressPage(project.pages[i], pages[i] && pages[i].imgEl);
@@ -8403,8 +8482,19 @@ async function cloudSaveNow() {
       headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + (s.session && s.session.access_token) },
       body: JSON.stringify(body),
     });
-    if (res.ok) { _CS.sig = sig; t('cloud_saved'); cloudLoadList(); }
-  } catch (e) { /* try again on the next change */ }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const out = await res.json().catch(() => ({}));
+    _CS.sig = sig; t('cloud_saved');
+    MesuroAcct.cloud = { id: first._cloudId, state: 'saved', at: new Date() };
+    if (out.removed && !out.pro) {
+      t('cloud_limit_replaced');
+      mesuroCard({ id: 'limit', title: 'Saved. Your oldest measurement was replaced',
+        sub: `Free accounts keep your last ${CLOUD_FREE}${evict ? `, so “${_escA(evict.name || 'Untitled')}” was removed` : ''}. Pro keeps your last ${CLOUD_PRO}, for $${PRO_PRICE_YEARLY}/year.`,
+        primary: ['Go Pro', () => showProModal('cloud_limit')], once: 'day' });
+    }
+    cloudLoadList();
+  } catch (e) { MesuroAcct.cloud = { id: first._cloudId, state: 'error' }; /* try again on the next change */ }
+  _asRender();
   _CS.busy = false;
 }
 async function cloudLoadList() {
@@ -8412,7 +8502,7 @@ async function cloudLoadList() {
   const { data, error } = await sb.from('cloud_projects')
     .select('id,name,page_count,measurement_count,thumb,updated_at,storage_path')
     .order('updated_at', { ascending: false }).limit(CLOUD_PRO);
-  if (!error) { MesuroAcct.list = data || []; _renderPlan(); }
+  if (!error) { MesuroAcct.list = data || []; _renderPlan(); renderDzRecent(); }
   if (MesuroAcct.openId) { const id = MesuroAcct.openId; MesuroAcct.openId = null; cloudOpen(id); }   // from mesu.ro/account/
 }
 async function cloudOpen(id) {
@@ -8461,14 +8551,102 @@ MesuroAcct.cloudHTML = function () {
         <span class="cloud-txt"><span class="cloud-name">${_escA(r.name || 'Untitled')}</span>
         <span class="cloud-meta">${r.measurement_count} measurement${r.measurement_count === 1 ? '' : 's'} · ${typeof _ago === 'function' ? _ago(r.updated_at) : ''}</span></span>
       </button>
-      <button type="button" class="cloud-del" onclick="cloudDelete('${r.id}')" aria-label="Delete">✕</button>
+      <button type="button" class="cloud-ren" onclick="cloudRename('${r.id}')" aria-label="Rename" title="Rename">✎</button>
+      <button type="button" class="cloud-del" onclick="cloudDelete('${r.id}')" aria-label="Delete" title="Delete">✕</button>
     </div>`).join('');
   return `<div class="cloud-box">
     <div class="cloud-head">Saved in your account <span>${list ? list.length : '…'} / ${limit}</span></div>
     ${list && !list.length ? `<div class="cloud-empty">Your last ${limit} measurements will appear here.</div>` : ''}
     <div class="cloud-list">${items}</div>
-    ${!isPro && list && list.length >= CLOUD_FREE ? `<div class="cloud-empty">Older ones are replaced. Pro keeps your last ${CLOUD_PRO}.</div>` : ''}
+    ${!isPro && list && list.length >= CLOUD_FREE ? `<div class="cloud-empty">Older ones are replaced. <a href="#" onclick="event.preventDefault();showProModal('cloud_list')">Pro keeps your last ${CLOUD_PRO}</a>.</div>` : ''}
+    <a class="cloud-empty" style="display:block;margin-top:8px;font-weight:600" href="../account/">See all in your account →</a>
   </div>`;
+};
+
+/* ── Account button in the top bar ── */
+function mesuroAcctButton() {
+  if (MesuroAcct.user) { mOpenSheet('planSheet'); t('topbar_account'); }
+  else mesuroOpenAuth('topbar');
+}
+function renderAcctButton() {
+  const b = document.getElementById('btnAcct'); if (!b) return;
+  b.hidden = !sb || !MesuroAcct.ready;
+  const u = MesuroAcct.user;
+  b.classList.toggle('signed-in', !!u);
+  if (u) {
+    const m = u.user_metadata || {};
+    b.textContent = ((m.full_name || m.name || u.email || '?').trim()[0] || '?').toUpperCase();
+    b.title = 'Your account (' + (u.email || '') + ')'; b.setAttribute('aria-label', 'Your account');
+  } else { b.textContent = 'Sign in'; b.title = 'Sign in free: save your measurements to your account'; b.setAttribute('aria-label', 'Sign in'); }
+}
+
+/* ── Rename a saved measurement ── */
+async function cloudRename(id) {
+  const r = (MesuroAcct.list || []).find(x => x.id === id); if (!r) return;
+  const name = (prompt('Name this measurement', r.name || '') || '').trim().slice(0, 120);
+  if (!name || name === r.name) return;
+  const old = r.name; r.name = name; _renderPlan(); renderDzRecent();
+  try {
+    const { data: s } = await sb.auth.getSession();
+    const res = await fetch(SB_URL + '/functions/v1/cloud-save/rename', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + (s.session && s.session.access_token) },
+      body: JSON.stringify({ id, name }),
+    });
+    if (!res.ok) throw 0;
+    t('cloud_rename');
+  } catch (e) { r.name = old; _renderPlan(); renderDzRecent(); showToast('Could not rename'); }
+}
+
+/* ── Recent measurements on the empty canvas ── */
+function renderDzRecent() {
+  const el = document.getElementById('dzRecent'); if (!el) return;
+  const A = MesuroAcct;
+  if (!sb || !A.ready) { el.innerHTML = ''; return; }
+  if (A.user) {
+    const list = A.list || [];
+    if (!list.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="dzr-head">Your saved measurements <a href="../account/">See all${list.length > 4 ? ` (${list.length})` : ''} →</a></div>
+      <div class="dzr-grid">${list.slice(0, 4).map(r => `<button type="button" class="dzr-item" onclick="cloudOpen('${r.id}')" title="Open ${_escA(r.name || 'Untitled')}">
+        ${r.thumb ? `<img src="${_escA(r.thumb)}" alt="">` : '<span class="dzr-noimg"></span>'}
+        <b>${_escA(r.name || 'Untitled')}</b><small>${r.measurement_count} meas. · ${_ago(r.updated_at)}</small></button>`).join('')}</div>`;
+  } else {
+    el.innerHTML = `<div class="dzr-cta"><div class="dzr-txt"><b>Keep your measurements.</b> Sign in free to save them to your account, reopen them on any device and get ${FREE_DAILY_SIGNED_IN} measurements a day.</div>
+      <button type="button" onclick="mesuroOpenAuth('dz_recent')">Sign in free</button></div>`;
+  }
+  ['click', 'touchend', 'mousedown', 'pointerdown'].forEach(ev => { if (!el['_stop' + ev]) { el['_stop' + ev] = 1; el.addEventListener(ev, e => e.stopPropagation()); } });
+}
+
+/* ── Small cards that suggest signing in (or Pro) at useful moments ──
+   Never blocking; each one at most once per few days, and at most two per visit. */
+const _NUDGES = {
+  first:  { title: 'Keep this measurement?', sub: () => `It's only saved in this browser. Sign in free to keep it in your account, open it on any device and get ${FREE_DAILY_SIGNED_IN} measurements a day.` },
+  export: { title: 'Exported. Keep the project too?', sub: () => 'Sign in free and your measurements are saved to your account, so you can reopen and change them later.' },
+};
+let _nudgeCount = 0;
+function mesuroCloseNudge() { const c = document.getElementById('nudgeCard'); if (c) c.remove(); }
+function mesuroCard(o) {
+  if (document.getElementById('nudgeCard')) return false;
+  if (o.once) {
+    const k = 'mesuro_card_' + o.id, wait = o.once === 'day' ? 864e5 : 3 * 864e5;
+    try { if (Date.now() - (+localStorage.getItem(k) || 0) < wait) return false; localStorage.setItem(k, Date.now()); } catch (e) {}
+  }
+  const c = document.createElement('div');
+  c.id = 'nudgeCard'; c.className = 'no-dz'; c.setAttribute('role', 'status');
+  c.innerHTML = `<button type="button" class="nc-x" aria-label="Close">✕</button>
+    <div class="nc-title">${o.title}</div><div class="nc-sub">${o.sub}</div>
+    <div class="nc-actions"><button type="button" class="rc-btn primary nc-go">${o.primary[0]}</button><button type="button" class="rc-btn nc-no">Not now</button></div>`;
+  ['click', 'touchend', 'mousedown', 'pointerdown'].forEach(ev => c.addEventListener(ev, e => e.stopPropagation()));
+  c.querySelector('.nc-go').onclick = () => { t('card_click', { card: o.id }); mesuroCloseNudge(); o.primary[1](); };
+  c.querySelector('.nc-no').onclick = c.querySelector('.nc-x').onclick = () => { t('card_dismiss', { card: o.id }); mesuroCloseNudge(); };
+  document.body.appendChild(c);
+  t('card_show', { card: o.id });
+  return true;
+}
+window.mesuroNudge = function (reason) {
+  const n = _NUDGES[reason];
+  if (!n || !sb || !MesuroAcct.ready || MesuroAcct.user || _nudgeCount >= 2) return;
+  if (mesuroCard({ id: 'signin_' + reason, title: n.title, sub: n.sub(), primary: ['Sign in free', () => mesuroOpenAuth('card_' + reason)], once: 'days' })) _nudgeCount++;
 };
 </script>
 </body>
