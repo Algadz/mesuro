@@ -103,7 +103,8 @@ async function handleCheckout(session: any): Promise<string> {
   const { data: pending } = await db.from("stripe_pending_subs").select("plan, current_period_end")
     .eq("subscription_id", subId).maybeSingle();
   const row = {
-    key: newKey(), source: "stripe", status: "active", email,   // a completed checkout is paid name: session.customer_details?.name ?? null,
+    key: newKey(), source: "stripe", status: "active", // a completed checkout is paid
+    email, name: session.customer_details?.name ?? null,
     plan: pending?.plan ?? null, current_period_end: pending?.current_period_end ?? null,
     stripe_customer_id: custId, stripe_subscription_id: subId, user_id: UUID.test(ref) ? ref : null,
   };
