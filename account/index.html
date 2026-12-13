@@ -224,13 +224,19 @@ async function verify() {
 
 function render() {
   const u = S.user, pro = isPro(), key = licenseKey(), p = S.plan || {};
-  const viaStripe = !!p.pro, limit = pro ? CLOUD_PRO : CLOUD_FREE;
+  const viaStripe = !!p.pro && p.source !== 'lemonsqueezy', viaLinkedKey = !!p.pro && p.source === 'lemonsqueezy';
+  const limit = pro ? CLOUD_PRO : CLOUD_FREE;
   const provider = (u.app_metadata && u.app_metadata.provider) === 'google' ? 'Google' : 'Email';
   let planRows, planActions;
   if (viaStripe) {
     planRows = `<div class="row"><span>Plan</span><span><span class="badge pro">✦ Pro</span></span></div>
       ${p.current_period_end ? `<div class="row"><span>${p.status === 'active' ? 'Renews' : 'Ends'}</span><span>${fmtDate(p.current_period_end)}</span></div>` : ''}`;
     planActions = `<a class="button small" href="${esc(portalUrl())}" target="_blank" rel="noopener">Manage subscription</a>`;
+  } else if (viaLinkedKey) {
+    planRows = `<div class="row"><span>Plan</span><span><span class="badge pro">✦ Pro</span></span></div>
+      <div class="row"><span>License</span><span>Linked to your account</span></div>
+      ${p.current_period_end ? `<div class="row"><span>Paid until</span><span>${fmtDate(p.current_period_end)}</span></div>` : ''}`;
+    planActions = '';
   } else if (key) {
     planRows = `<div class="row"><span>Plan</span><span><span class="badge pro">✦ Pro</span></span></div>
       <div class="row"><span>License key</span><span>••••${esc(key.slice(-4))} (this device)</span></div>`;

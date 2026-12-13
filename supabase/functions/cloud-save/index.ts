@@ -33,9 +33,12 @@ const json = (d: unknown, s: number, o: string | null) =>
   new Response(JSON.stringify(d), { status: s, headers: { "Content-Type": "application/json", ...cors(o) } });
 
 async function isPro(uid: string, licenseKey: string): Promise<boolean> {
-  const { data } = await db.from("licenses").select("key")
-    .eq("user_id", uid).eq("status", "active").not("stripe_subscription_id", "is", null).limit(1);
-  if (data?.length) return true;
+  // same rule as my_plan(): any active license linked to the account
+  const { data } = await db.from("licenses").select("stripe_subscription_id, ls_subscription_id, current_period_end")
+    .eq("user_id", uid).eq("status", "active");
+  const now = Date.now();
+  if (data?.some((l) => l.stripe_subscription_id || !l.ls_subscription_id ||
+      (l.current_period_end && new Date(l.current_period_end).getTime() > now))) return true;
   if (licenseKey) {
     const { data: k } = await db.from("licenses").select("status").eq("key", licenseKey).maybeSingle();
     if (k?.status === "active") return true;
