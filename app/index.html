@@ -2957,8 +2957,8 @@ function showProModal(source) {
   if (typeof t === 'function') t('gate_show', { source: source || 'unknown' });
   const modal = document.getElementById('proModal');
   if (!modal) return;
-  // Source-aware subtitle: if the user landed here because they hit the daily cap,
-  // tell them when the cap resets so they have a real choice (wait vs upgrade).
+  // Source-aware subtitle: if the user landed here because the free allowance is used up,
+  // tell them what they used and what comes next (sign in for more, or Pro).
   const sub = document.getElementById('proModalSub');
   if (sub) {
     const cappedSource = (source === 'measurement_cap' || source === 'counter');
@@ -3054,8 +3054,8 @@ function _renderDailyCounter() {
 setInterval(() => { try { _renderDailyCounter(); } catch {} }, 60_000);
 
 function addMeasurement(obj) {
-  // Free-user daily cap. The 20th measurement completes silently; the cap modal
-  // only triggers when the user *attempts* a 21st measurement — either by clicking
+  // Free allowance. The last free measurement completes silently; the gate
+  // only triggers when the user *attempts* one more measurement — either by clicking
   // a tool button (caught by _measLimitGuard) or by completing one through this
   // path. This avoids interrupting the user just as they finished their last
   // free measurement.
