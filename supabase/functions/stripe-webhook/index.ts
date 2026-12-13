@@ -85,7 +85,9 @@ async function syncSubscription(sub: any): Promise<string> {
     await db.from("licenses").update({ ...fields, stripe_subscription_id: sub.id }).eq("key", data[0].key);
     return "linked migrated subscription";
   }
-  return "unmatched";
+  // Often arrives a moment before checkout.session.completed: keep the details for handleCheckout.
+  await db.from("stripe_pending_subs").upsert({ subscription_id: sub.id, ...fields, updated_at: new Date().toISOString() });
+  return "pending (waiting for checkout)";
 }
 
 async function handleCheckout(session: any): Promise<string> {
@@ -97,8 +99,12 @@ async function handleCheckout(session: any): Promise<string> {
   if (existing.data) return "already has a license";
   const email = session.customer_details?.email || session.customer_email;
   const ref = String(session.client_reference_id || "");
+  // subscription details that arrived before this checkout (plan, renewal date, status)
+  const { data: pending } = await db.from("stripe_pending_subs").select("plan, current_period_end")
+    .eq("subscription_id", subId).maybeSingle();
   const row = {
-    key: newKey(), source: "stripe", status: "active", email, name: session.customer_details?.name ?? null,
+    key: newKey(), source: "stripe", status: "active", email,   // a completed checkout is paid name: session.customer_details?.name ?? null,
+    plan: pending?.plan ?? null, current_period_end: pending?.current_period_end ?? null,
     stripe_customer_id: custId, stripe_subscription_id: subId, user_id: UUID.test(ref) ? ref : null,
   };
   let { error } = await db.from("licenses").insert(row);
@@ -106,6 +112,7 @@ async function handleCheckout(session: any): Promise<string> {
     ({ error } = await db.from("licenses").insert({ ...row, user_id: null }));
   }
   if (error) throw new Error(error.message);
+  if (pending) await db.from("stripe_pending_subs").delete().eq("subscription_id", subId);
   // A new buyer is not a migrated subscriber: undo any email-based link made by customer.created.
   await db.from("licenses").update({ stripe_customer_id: null })
     .eq("stripe_customer_id", custId).eq("source", "lemonsqueezy").is("stripe_subscription_id", null);
