@@ -10,7 +10,7 @@
 <meta name="application-name" content="Mesuro">
 <link rel="canonical" href="https://mesu.ro/app/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Mesuro","alternateName":"mesu.ro","url":"https://mesu.ro/","description":"Free online image measurement tool. Measure distances, angles, areas, perimeters and diameters in any image with a real-world scale.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires a modern web browser with HTML5 Canvas support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to use with a daily limit of 20 measurements per device. Mesuro Pro is available as a paid subscription for unlimited measurements."},"featureList":["Distance measurement","Center-to-edge symmetric distance","Point-to-line perpendicular distance","Angle measurement","4-point protractor (two independent lines)","Area measurement with bezier curves","Path/perimeter measurement with bezier curves","Diameter measurement","3-point circle measurement","Arc length measurement","Point coordinate system","Scale calibration","Text notes and annotations","Perspective correction (rectify)","Edge detection snapping","Snap to existing measurement points","Image rotation","Multi-image loading (batch drop or select)","Multi-page PDF loading (all pages or custom range)","Apply scale to all pages","Show or hide scale in annotated exports","Filmstrip navigation between pages","PDF file support with page selection","PNG export","JPG export","WebP export","PDF report export with one section per page","Multi-page CSV export with page and source columns","Project save and load (.mesuro)","Mobile touch interface with pinch zoom"]}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Mesuro","alternateName":"mesu.ro","url":"https://mesu.ro/","description":"Free online image measurement tool. Measure distances, angles, areas, perimeters and diameters in any image with a real-world scale.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires a modern web browser with HTML5 Canvas support","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free to try: 10 measurements without an account, 20 more with a free account. Mesuro Pro is a yearly subscription for unlimited measurements."},"featureList":["Distance measurement","Center-to-edge symmetric distance","Point-to-line perpendicular distance","Angle measurement","4-point protractor (two independent lines)","Area measurement with bezier curves","Path/perimeter measurement with bezier curves","Diameter measurement","3-point circle measurement","Arc length measurement","Point coordinate system","Scale calibration","Text notes and annotations","Perspective correction (rectify)","Edge detection snapping","Snap to existing measurement points","Image rotation","Multi-image loading (batch drop or select)","Multi-page PDF loading (all pages or custom range)","Apply scale to all pages","Show or hide scale in annotated exports","Filmstrip navigation between pages","PDF file support with page selection","PNG export","JPG export","WebP export","PDF report export with one section per page","Multi-page CSV export with page and source columns","Project save and load (.mesuro)","Mobile touch interface with pinch zoom"]}
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
@@ -1550,7 +1550,7 @@
     </div>
 
     <div class="group g-plan free-only" aria-label="Plan">
-      <button type="button" class="tbtn gopro" id="btnGoPro" onclick="showProModal('topbar')" data-tip="Unlimited measurements every day">✦ <span class="plbl">Go Pro</span><span class="plbl-s">Pro</span></button>
+      <button type="button" class="tbtn gopro" id="btnGoPro" onclick="showProModal('topbar')" data-tip="Unlimited measurements">✦ <span class="plbl">Go Pro</span><span class="plbl-s">Pro</span></button>
     </div>
     <div class="group g-acct" aria-label="Account">
       <button type="button" class="tbtn tbtn-text" id="btnAcct" onclick="mesuroAcctButton()" hidden>Sign in</button>
@@ -1698,7 +1698,7 @@
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">All image processing, scale calibration, and measurement happens locally in your browser. <strong style="color:var(--text)">Without an account, your images, PDFs, project files, and measurements are never uploaded to any server.</strong> If you choose to sign in, your recent projects (images reduced to 2000 px, with their measurements) are saved privately to your account so you can reopen them on any device: the last 3 on a free account, 100 with Pro. You can delete them anytime on your account page. Full details in the <a href="../privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">2. Daily-limit enforcement (free tier)</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:8px">The free tier is limited to 20 measurements per day per device (25 when signed in to a free account). To enforce this without requiring an account, we generate a privacy-preserving device fingerprint hash (FingerprintJS open source). This hash is sent to our Cloudflare Worker along with the current measurement count.</p>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:8px">The free tier includes 10 measurements per device without an account, and 20 more with a free account. To count the first 10 without requiring an account, we generate a privacy-preserving device fingerprint hash (FingerprintJS open source). This hash is sent to our server along with the number of measurements used, and deleted after 90 days without use.</p>
         <ul style="margin:4px 0 12px 18px;font-size:13px;color:var(--text-soft)">
           <li style="margin-bottom:5px"><strong style="color:var(--text)">What we store:</strong> the fingerprint hash, a date key (your local day), and the measurement count.</li>
           <li style="margin-bottom:5px"><strong style="color:var(--text)">What we do NOT store:</strong> your IP address, image contents, measurements, name, or email.</li>
@@ -1707,7 +1707,7 @@
         </ul>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">3. Local browser storage</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">We use <code style="background:var(--panel-2);padding:1px 4px;border-radius:3px">localStorage</code> to remember your daily measurement count, Pro license key, sign-in session, and UI preferences, and your browser's local database (IndexedDB) to keep your current images and measurements so you can resume your work. You can turn this off or delete it at any time from Autosave. This data lives entirely on your device and is not accessible to us.</p>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">We use <code style="background:var(--panel-2);padding:1px 4px;border-radius:3px">localStorage</code> to remember how many free measurements you have used, Pro license key, sign-in session, and UI preferences, and your browser's local database (IndexedDB) to keep your current images and measurements so you can resume your work. You can turn this off or delete it at any time from Autosave. This data lives entirely on your device and is not accessible to us.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">4. Account and saved measurements (optional)</h2>
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">If you sign in (by email or Google), we store your email address and, while you are signed in, your most recent projects (images compressed, with their measurements): the last 3 on a free account, the last 100 with Pro. Older ones are deleted automatically, and you can delete any of them from the Plan panel. They are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener" style="color:#5a9fff">Supabase</a> in the EU (Ireland). You can use Mesuro without an account; then nothing leaves your device.</p>
@@ -1965,7 +1965,7 @@
     <button onclick="hideProModal('dismiss')" style="position:absolute;top:14px;right:14px;width:26px;height:26px;background:var(--panel-2);border:0.5px solid var(--border);border-radius:50%;cursor:pointer;color:var(--text-soft);font-size:14px;padding:0;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s;" onmouseenter="this.style.color='#fff';this.style.background='#3e3e3e'" onmouseleave="this.style.color='#888';this.style.background='#2a2a2a'">×</button>
 
     <div style="font-size:9px;letter-spacing:.14em;color:#2563eb;font-weight:700;margin-bottom:8px;">MESURO PRO</div>
-    <div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px;padding-right:30px;line-height:1.3;">Unlimited measurements, every day</div>
+    <div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px;padding-right:30px;line-height:1.3;">Unlimited measurements</div>
     <div id="proModalSub" style="font-size:13px;color:var(--text-soft);line-height:1.5;margin-bottom:18px;">Pick the plan that fits how you work.</div>
 
     <!-- Pricing card (yearly only; existing monthly/yearly subscribers keep their plan) -->
@@ -1986,7 +1986,7 @@
     <!-- Feature list -->
     <div style="display:grid;grid-template-columns:1fr;gap:6px 10px;margin-bottom:14px;">
       <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>Unlimited measurements</div>
-      <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>No daily cap or reset wait</div>
+      <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>Every tool and export, no limit</div>
       <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;"><span style="color:#1D9E75;font-size:13px;flex-shrink:0;">✓</span>Your last 100 measurements saved to your account</div>
     </div>
 
@@ -2154,18 +2154,18 @@ function _planHTML() {
         ${signLink}
       </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in to keep your last 100 measurements in your account.</div>`}`;
   }
-  const r = _dailyRemaining(), capped = _dailyCapped();
-  const sub = capped ? `Daily limit reached · resets in ${_formatResetIn(_msUntilLocalMidnight())}`
-                     : `${r} of ${FREE_DAILY_LIMIT} free measurements left today`;
+  const r = _dailyRemaining(), capped = _dailyCapped(), lim = _freeLimit();
+  const sub = capped ? (user ? `All ${FREE_ANON + FREE_ACCOUNT} free measurements used` : `Your ${FREE_ANON} free measurements are used`)
+                     : `${r} of ${lim} free measurements left`;
   return `<div class="plan-head"><span class="plan-title">Free plan</span></div>
     <div class="plan-sub ${capped ? 'cap' : r <= 3 ? 'warn' : ''}">${sub}</div>
-    <div class="plan-meter"><i style="width:${Math.round(100 * (FREE_DAILY_LIMIT - r) / FREE_DAILY_LIMIT)}%"></i></div>
+    <div class="plan-meter"><i style="width:${Math.round(100 * (lim - r) / lim)}%"></i></div>
     ${acct}
     <div class="plan-actions">
       <button type="button" class="plan-btn pro" onclick="mAct(()=>showProModal('plan_card'))">✦ Go Pro — unlimited</button>
       ${signLink}
       <button type="button" class="plan-link" onclick="openLicenseEntry('plan_card')">Have a license key?</button>
-    </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in free: ${FREE_DAILY_SIGNED_IN} measurements a day and your last 3 saved to your account.</div>`}`;
+    </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in free: ${FREE_ACCOUNT} more measurements and your last 3 saved to your account.</div>`}`;
 }
 function _renderPlan() {
   const html = _planHTML();
@@ -2175,7 +2175,8 @@ function _renderPlan() {
     if (isPro) sb.innerHTML = `<button type="button" class="sb-link sb-pro" onclick="mOpenSheet('planSheet')">✦ Mesuro Pro</button>`;
     else {
       const r = _dailyRemaining(), capped = _dailyCapped();
-      sb.innerHTML = `<span class="${capped ? 'cap' : r <= 3 ? 'warn' : ''}">${capped ? 'Daily limit reached' : `${r} of ${FREE_DAILY_LIMIT} free left today`}</span>`
+      sb.innerHTML = `<span class="${capped ? 'cap' : r <= 3 ? 'warn' : ''}">${capped ? 'Free measurements used' : `${r} of ${_freeLimit()} free left`}</span>`
+        + (capped && !_freeSignedIn() ? `<button type="button" class="sb-link" onclick="mesuroOpenAuth('statusbar_cap')">Sign in for ${FREE_ACCOUNT} more</button>` : '')
         + `<button type="button" class="sb-link sb-pro" onclick="showProModal('statusbar')">Go Pro</button>`
         + `<button type="button" class="sb-link" onclick="openLicenseEntry('statusbar')">Enter key</button>`;
     }
@@ -2184,7 +2185,7 @@ function _renderPlan() {
   if (!isPro) {
     const r = _dailyRemaining();
     if (_lastRemaining !== null && r < _lastRemaining && (r === 3 || r === 1))
-      setTimeout(() => showToast(`${r} free measurement${r > 1 ? 's' : ''} left today`, 2600), 900);
+      setTimeout(() => showToast(`${r} free measurement${r > 1 ? 's' : ''} left`, 2600), 900);
     _lastRemaining = r;
   }
 }
@@ -2838,160 +2839,117 @@ if (isPro) { document.body.classList.add('is-pro'); }
 const LS_CHECKOUT_MONTHLY = 'https://mesuro.lemonsqueezy.com/checkout/buy/64f4944d-2536-4fde-912d-9bd4724a89e4';
 const LS_CHECKOUT_YEARLY  = 'https://mesuro.lemonsqueezy.com/checkout/buy/5a14b50d-97e9-49d6-b2ab-2cac5f46cad9';
 
-/* ── Daily-limit Worker (fingerprint-based, cumulative measurements) ──
-   Free tier: 20 measurements per day, deletes do NOT decrement the counter.
-   Reset: per user's local day (Cloudflare Worker derives day from request.cf.timezone).
-   Sync model:
-     - Local count is the source of truth for the UI (instant feedback).
-     - Page open: GET /state to reconcile localStorage with server (take MAX).
-     - On measurement: increment locally, schedule debounced sync (10s).
-     - visibilitychange/pagehide: flush pending sync immediately.
-     - Server is strict: count never decreases; cache-clear cannot reset it. */
+/* ── Free allowance (lifetime, not per day) ──
+   Without an account: 10 measurements per device. With a free account: 20 more, counted on the account.
+   Deleting a measurement does not give it back. Counts are kept locally for instant feedback and
+   synced to Supabase (anon_usage / account_usage RPCs), which only ever raise them (max of both),
+   so clearing browser data does not reset the device counter. Pro: unlimited. Fail-open if offline. */
 
-const _WORKER_URL = 'https://api.mesu.ro';
-const FREE_DAILY_BASE = 20, FREE_DAILY_SIGNED_IN = 25;      // a free account gets 5 more a day
-let FREE_DAILY_LIMIT = (function () { try { return localStorage.getItem('mesuro_auth') ? FREE_DAILY_SIGNED_IN : FREE_DAILY_BASE; } catch (e) { return FREE_DAILY_BASE; } })();
-const _SYNC_DEBOUNCE_MS = 10000;
-const _LS_DAILY_KEY = 'mesu_daily_meas';
+const FREE_ANON = 10, FREE_ACCOUNT = 20;
+const _USAGE_RPC = 'https://soxelvkzgjuxyfymnsft.supabase.co/rest/v1/rpc/';
+const _USAGE_KEY = 'sb_publishable_ogdZyn79zFUsNySN47HdZw_SVWJMxfZ';
+const _SYNC_DEBOUNCE_MS = 4000;
+const _LS_ANON = 'mesuro_free_used';
+const _U = { anon: 0, acct: 0, uid: null };
+try { _U.anon = Math.max(0, parseInt(localStorage.getItem(_LS_ANON) || '0', 10) || 0); } catch {}
 
 const _fpPromise = import('https://openfpcdn.io/fingerprintjs/v4').then(FP => FP.load()).catch(() => null);
 async function _getFingerprint() {
   try { const fp = await _fpPromise; if (!fp) return null; const r = await fp.get(); return r.visitorId; } catch { return null; }
 }
 
-/** Local day key as YYYY-MM-DD in the user's local timezone (matches what the Worker derives from request.cf.timezone). */
-function _localDayKey() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+/** Signed in to a Mesuro account (before the session is known, a stored session counts). */
+function _freeSignedIn() {
+  if (window.MesuroAcct && MesuroAcct.ready) return !!MesuroAcct.user;
+  try { return !!localStorage.getItem('mesuro_auth'); } catch { return false; }
 }
+function _freeLimit() { return _freeSignedIn() ? FREE_ACCOUNT : FREE_ANON; }
+function _dailyCount() { return _freeSignedIn() ? _U.acct : _U.anon; }          // (name kept from the per-day era)
+function _dailyRemaining() { return Math.max(0, _freeLimit() - _dailyCount()); }
+function _dailyCapped() { return _dailyCount() >= _freeLimit(); }
 
-/** Read the local daily state. Auto-resets when the day rolls over locally. */
-function _getDailyState() {
-  const today = _localDayKey();
+function _saveUsageLocal() {
   try {
-    const s = JSON.parse(localStorage.getItem(_LS_DAILY_KEY) || 'null');
-    if (s && s.day === today) return { day: today, count: s.count|0, capped: !!s.capped };
+    localStorage.setItem(_LS_ANON, String(_U.anon));
+    if (_U.uid) localStorage.setItem('mesuro_acct_used:' + _U.uid, String(_U.acct));
   } catch {}
-  return { day: today, count: 0, capped: false };
+}
+/** One more free measurement used (called once per completed measurement). */
+function _countFreeMeasurement() {
+  if (_freeSignedIn()) _U.acct = Math.min(FREE_ACCOUNT, _U.acct + 1);
+  else _U.anon = Math.min(FREE_ANON, _U.anon + 1);
+  _saveUsageLocal();
+  _scheduleSync(_dailyCapped() ? 0 : _SYNC_DEBOUNCE_MS);
 }
 
-function _setDailyState(state) {
-  try { localStorage.setItem(_LS_DAILY_KEY, JSON.stringify(state)); } catch {}
+/** What happens at the limit: without an account → sign in for 20 more; with one → Pro. */
+function _freeGate(source) {
+  if (!_freeSignedIn() && window.mesuroCanSignIn && mesuroCanSignIn()) { mesuroOpenAuth('free_limit'); return; }
+  showProModal(source);
 }
 
-function _dailyCount() { return _getDailyState().count; }
-function _dailyRemaining() { return Math.max(0, FREE_DAILY_LIMIT - _dailyCount()); }
-function _dailyCapped() {
-  // the server caps at the base limit; the account bonus is applied here
-  return _getDailyState().count >= FREE_DAILY_LIMIT;
-}
-
-/** Milliseconds remaining until the next local midnight (when the daily counter auto-resets). */
-function _msUntilLocalMidnight() {
-  const now = new Date();
-  const m = new Date(now);
-  m.setHours(24, 0, 0, 0);
-  return m - now;
-}
-
-/** Format a duration in ms as a compact human string: "4h 32m", "47m", "<1m", or "soon". */
-function _formatResetIn(ms) {
-  if (ms <= 0) return 'soon';
-  const totalMin = Math.ceil(ms / 60000);
-  if (totalMin <= 0) return 'soon';
-  if (totalMin < 1)  return '<1m';
-  if (totalMin < 60) return totalMin + 'm';
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return m === 0 ? (h + 'h') : (h + 'h ' + m + 'm');
-}
-
-/** Guard called before activating any measurement tool.
- *  Returns true (and shows the Pro modal) if the free daily cap is reached. */
+/** Guard called before activating any measurement tool. Returns true if the free allowance is used up. */
 function _measLimitGuard() {
   if (isPro) return false;
   if (!_dailyCapped()) return false;
-  t('meas_limit');
-  showProModal('measurement_cap');
+  t('meas_limit', { signed_in: _freeSignedIn() });
+  _freeGate('measurement_cap');
   return true;
 }
 
-let _syncTimer = null;
-let _syncDirty = false;
-let _syncInFlight = false;
+async function _rpc(fn, body, token) {
+  const res = await fetch(_USAGE_RPC + fn, {
+    method: 'POST', keepalive: true, signal: AbortSignal.timeout(6000),
+    headers: { 'Content-Type': 'application/json', apikey: _USAGE_KEY, Authorization: 'Bearer ' + (token || _USAGE_KEY) },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
 
-async function _syncToWorker() {
+let _syncTimer = null, _syncInFlight = false, _syncDirty = false;
+/** Push local counts up and take the server's if it is higher. Fail-open on any error. */
+async function _syncUsage() {
   if (isPro) return;
   if (_syncInFlight) { _syncDirty = true; return; }
   _syncInFlight = true;
   try {
-    const visitorId = await _getFingerprint();
-    if (!visitorId) { _syncInFlight = false; return; }
-    const state = _getDailyState();
-    const res = await fetch(`${_WORKER_URL}/sync`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fp: visitorId, count: state.count }),
-      signal: AbortSignal.timeout(6000),
-      keepalive: true,
-    });
-    if (res.ok) {
-      const data = await res.json().catch(() => null);
-      if (data && typeof data.count === 'number') {
-        // Server took MAX(local, server). Reconcile up if server was ahead.
-        if (data.count > state.count || !!data.capped !== state.capped) {
-          _setDailyState({ day: state.day, count: Math.max(state.count, data.count), capped: !!data.capped || data.count >= FREE_DAILY_LIMIT });
-          updUI();
-        }
-      }
+    const before = _dailyCount();
+    const fp = await _getFingerprint();
+    if (fp) {
+      const n = await _rpc('anon_usage', { p_fp: fp, p_used: _U.anon }).catch(() => null);
+      if (typeof n === 'number' && n > _U.anon) _U.anon = Math.min(FREE_ANON, n);
     }
-    _syncDirty = false;
-  } catch { /* fail open: keep local state, will retry next time */ }
+    const token = window.MesuroAcct && MesuroAcct.session && MesuroAcct.session.access_token;
+    if (token && _U.uid) {
+      const n = await _rpc('account_usage', { p_used: _U.acct }, token).catch(() => null);
+      if (typeof n === 'number' && n > _U.acct) _U.acct = Math.min(FREE_ACCOUNT, n);
+    }
+    _saveUsageLocal();
+    if (_dailyCount() !== before) updUI();
+  } catch { /* fail open */ }
   _syncInFlight = false;
   if (_syncDirty) { _syncDirty = false; _scheduleSync(0); }
 }
-
 function _scheduleSync(delay) {
   if (isPro) return;
   if (_syncTimer) clearTimeout(_syncTimer);
-  _syncTimer = setTimeout(_syncToWorker, delay !== undefined ? delay : _SYNC_DEBOUNCE_MS);
+  _syncTimer = setTimeout(_syncUsage, delay !== undefined ? delay : _SYNC_DEBOUNCE_MS);
 }
-
 function _flushSyncNow() {
   if (isPro) return;
   if (_syncTimer) { clearTimeout(_syncTimer); _syncTimer = null; }
-  _syncToWorker();
+  _syncUsage();
 }
-
-/** Page-open reconciliation: ask worker for canonical {count, capped}. Fail-open on any error. */
-async function _workerReconcileOnOpen() {
-  if (isPro) return;
-  try {
-    const visitorId = await _getFingerprint();
-    if (!visitorId) return;
-    const res = await fetch(`${_WORKER_URL}/state?fp=${encodeURIComponent(visitorId)}`, { signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return;
-    const data = await res.json().catch(() => null);
-    if (!data || typeof data.count !== 'number') return;
-    const local = _getDailyState();
-    const serverDay = data.day || local.day;
-    // If server day differs from our local day, prefer server day (timezone authority).
-    const day = serverDay;
-    const merged = {
-      day,
-      count: Math.max(local.day === day ? local.count : 0, data.count),
-      capped: !!data.capped || data.count >= FREE_DAILY_LIMIT
-        || (local.day === day && local.capped),
-    };
-    if (merged.count !== local.count || merged.capped !== local.capped || merged.day !== local.day) {
-      _setDailyState(merged);
-      updUI();
-    }
-  } catch { /* fail open: keep local state */ }
+/** Called by the account code when the signed-in user changes. */
+function _usageSetUser(uid) {
+  _U.uid = uid || null;
+  _U.acct = 0;
+  if (uid) { try { _U.acct = Math.max(0, parseInt(localStorage.getItem('mesuro_acct_used:' + uid) || '0', 10) || 0); } catch {} }
+  _scheduleSync(0);
 }
+/** Page open: reconcile the device counter with the server (account counter is synced once signed in). */
+function _workerReconcileOnOpen() { _scheduleSync(800); }
 
 /** Open the pricing modal. Source is just for analytics. */
 function showProModal(source) {
@@ -3005,9 +2963,9 @@ function showProModal(source) {
   if (sub) {
     const cappedSource = (source === 'measurement_cap' || source === 'counter');
     if (cappedSource && _dailyCapped()) {
-      const resetIn = _formatResetIn(_msUntilLocalMidnight());
-      sub.textContent = `You've used today's ${FREE_DAILY_LIMIT} free measurements. They reset in ${resetIn}, or unlock unlimited now.`
-        + (window.MesuroAcct && !MesuroAcct.user && FREE_DAILY_LIMIT < FREE_DAILY_SIGNED_IN ? ` A free account also gives you ${FREE_DAILY_SIGNED_IN - FREE_DAILY_BASE} more a day.` : '');
+      sub.textContent = _freeSignedIn()
+        ? `You've used all ${FREE_ANON + FREE_ACCOUNT} free measurements. Go Pro for unlimited measurements.`
+        : `You've used your ${FREE_ANON} free measurements. Sign in free for ${FREE_ACCOUNT} more, or go Pro for unlimited.`;
     } else {
       sub.textContent = 'Pick the plan that fits how you work.';
     }
@@ -3064,17 +3022,18 @@ function _renderDailyCounter() {
   if (dc) {
     dc.style.display = 'block';
     if (capped) {
-      const resetIn = _formatResetIn(_msUntilLocalMidnight());
       dc.className = 'cap';
-      dc.innerHTML =
-        '<div class="dc-title">Daily limit reached</div>' +
-        `<div class="dc-sub">You've used your ${FREE_DAILY_LIMIT} free measurements today. Resets in ${resetIn}, or unlock unlimited now.</div>` +
-        '<button class="dc-btn" type="button" onclick="showProModal(\'counter\')">Mesuro Pro — Unlimited →</button>' +
-        (window.MesuroAcct && !MesuroAcct.user && FREE_DAILY_LIMIT < FREE_DAILY_SIGNED_IN
-          ? `<button class="dc-link" type="button" onclick="mesuroOpenAuth('cap_bonus')">Sign in free: ${FREE_DAILY_SIGNED_IN - FREE_DAILY_BASE} more today →</button>` : '');
+      dc.innerHTML = _freeSignedIn()
+        ? '<div class="dc-title">Free measurements used</div>' +
+          `<div class="dc-sub">You've used all ${FREE_ANON + FREE_ACCOUNT} free measurements. Go Pro for unlimited measurements.</div>` +
+          '<button class="dc-btn" type="button" onclick="showProModal(\'counter\')">Mesuro Pro — Unlimited →</button>'
+        : '<div class="dc-title">Free measurements used</div>' +
+          `<div class="dc-sub">You've used your ${FREE_ANON} free measurements. Sign in free for ${FREE_ACCOUNT} more, no password.</div>` +
+          `<button class="dc-btn" type="button" onclick="mesuroOpenAuth('counter_cap')">Sign in free →</button>` +
+          '<button class="dc-link" type="button" onclick="showProModal(\'counter\')">or go Pro for unlimited</button>';
     } else {
       dc.className = remaining <= 3 ? 'warn' : '';
-      const label = remaining === 1 ? '1 measurement left today' : `${remaining} measurements left today`;
+      const label = remaining === 1 ? '1 free measurement left' : `${remaining} free measurements left`;
       dc.textContent = label;
     }
   }
@@ -3083,14 +3042,10 @@ function _renderDailyCounter() {
     mdc.style.display = 'flex';
     if (capped) {
       mdc.className = 'cap';
-      // Compact: hours-only when >=1h, otherwise minutes. Tapping still opens the Pro modal.
-      const ms = _msUntilLocalMidnight();
-      const totalMin = Math.ceil(ms / 60000);
-      const short = totalMin >= 60 ? Math.floor(totalMin / 60) + 'h' : (totalMin > 0 ? totalMin + 'm' : 'soon');
-      mdc.textContent = `Reset ${short}`;
+      mdc.textContent = _freeSignedIn() ? 'Go Pro' : 'Sign in';
     } else {
       mdc.className = remaining <= 3 ? 'warn' : '';
-      mdc.textContent = `${remaining}/${FREE_DAILY_LIMIT}`;
+      mdc.textContent = `${remaining}/${_freeLimit()}`;
     }
   }
 }
@@ -3105,8 +3060,8 @@ function addMeasurement(obj) {
   // path. This avoids interrupting the user just as they finished their last
   // free measurement.
   if (!isPro && _dailyCapped()) {
-    t('meas_limit');
-    showProModal('measurement_cap');
+    t('meas_limit', { signed_in: _freeSignedIn() });
+    _freeGate('measurement_cap');
     return false;
   }
   pushHistory();
@@ -3116,14 +3071,8 @@ function addMeasurement(obj) {
     t('first_measurement', { source: _appSource, type: obj.type || 'unknown' });
     setTimeout(() => window.mesuroNudge && mesuroNudge('first'), 2500);
   }
-  // Increment cumulative daily counter for free users
-  if (!isPro) {
-    const s = _getDailyState();
-    s.count = Math.min(FREE_DAILY_LIMIT, s.count + 1);
-    s.capped = s.count >= FREE_DAILY_LIMIT;
-    _setDailyState(s);
-    _scheduleSync(s.capped ? 0 : _SYNC_DEBOUNCE_MS);
-  }
+  // Count it against the free allowance
+  if (!isPro) _countFreeMeasurement();
   // Track measurement completion by subtool
   const _mt = {
     line:    obj.subtype==='ce' ? 'meas_dist_ce' : 'meas_dist_pp',
@@ -8234,7 +8183,7 @@ if (sb) {
     MesuroAcct.session = session || null;
     MesuroAcct.user = (session && session.user) || null;
     MesuroAcct.ready = true;
-    FREE_DAILY_LIMIT = MesuroAcct.user ? FREE_DAILY_SIGNED_IN : FREE_DAILY_BASE;
+    if ((MesuroAcct.user && MesuroAcct.user.id) !== _U.uid) _usageSetUser(MesuroAcct.user && MesuroAcct.user.id);
     setTimeout(() => { if (typeof _renderDailyCounter === 'function') _renderDailyCounter(); _asRender(); renderDzRecent(); renderAcctButton(); }, 0);
     if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session)) {
       MesuroAcct.pro = false; MesuroAcct.list = null;
@@ -8352,9 +8301,9 @@ function mesuroOpenAuth(reason) {
     document.body.appendChild(m);
   }
   const sub = document.getElementById('authSub');
-  sub.textContent = reason === 'subscribe'
-    ? `Mesuro Pro is linked to your account, so it works on all your devices. After signing in you'll go straight to payment ($${PRO_PRICE_YEARLY}/year).`
-    : `Free account: ${FREE_DAILY_SIGNED_IN} measurements a day instead of ${FREE_DAILY_BASE}, and your last ${CLOUD_FREE} measurements saved so you can reopen them on any device (${CLOUD_PRO} with Pro).`;
+  if (reason === 'subscribe') sub.textContent = `Mesuro Pro is linked to your account, so it works on all your devices. After signing in you'll go straight to payment ($${PRO_PRICE_YEARLY}/year).`;
+  else if (reason === 'free_limit' || /_cap$/.test(reason || '')) sub.innerHTML = `You've used your ${FREE_ANON} free measurements. <strong>Sign in free to get ${FREE_ACCOUNT} more</strong>, no password, and your last ${CLOUD_FREE} measurements saved to your account. <a href="#" onclick="event.preventDefault();mesuroCloseAuth();showProModal('auth_free_limit')">Or go Pro for unlimited.</a>`;
+  else sub.textContent = `Free account: ${FREE_ACCOUNT} more measurements, and your last ${CLOUD_FREE} measurements saved so you can reopen them on any device (${CLOUD_PRO} with Pro).`;
   mesuroAuthBack();
   m.style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -8563,6 +8512,8 @@ MesuroAcct.cloudHTML = function () {
   </div>`;
 };
 
+window.mesuroCanSignIn = () => !!sb;
+
 /* ── Account button in the top bar ── */
 function mesuroAcctButton() {
   if (MesuroAcct.user) { mOpenSheet('planSheet'); t('topbar_account'); }
@@ -8611,7 +8562,7 @@ function renderDzRecent() {
         ${r.thumb ? `<img src="${_escA(r.thumb)}" alt="">` : '<span class="dzr-noimg"></span>'}
         <b>${_escA(r.name || 'Untitled')}</b><small>${r.measurement_count} meas. · ${_ago(r.updated_at)}</small></button>`).join('')}</div>`;
   } else {
-    el.innerHTML = `<div class="dzr-cta"><div class="dzr-txt"><b>Keep your measurements.</b> Sign in free to save them to your account, reopen them on any device and get ${FREE_DAILY_SIGNED_IN} measurements a day.</div>
+    el.innerHTML = `<div class="dzr-cta"><div class="dzr-txt"><b>Keep your measurements.</b> Sign in free to save them to your account, reopen them on any device and get ${FREE_ACCOUNT} more free measurements.</div>
       <button type="button" onclick="mesuroOpenAuth('dz_recent')">Sign in free</button></div>`;
   }
   ['click', 'touchend', 'mousedown', 'pointerdown'].forEach(ev => { if (!el['_stop' + ev]) { el['_stop' + ev] = 1; el.addEventListener(ev, e => e.stopPropagation()); } });
@@ -8620,7 +8571,7 @@ function renderDzRecent() {
 /* ── Small cards that suggest signing in (or Pro) at useful moments ──
    Never blocking; each one at most once per few days, and at most two per visit. */
 const _NUDGES = {
-  first:  { title: 'Keep this measurement?', sub: () => `It's only saved in this browser. Sign in free to keep it in your account, open it on any device and get ${FREE_DAILY_SIGNED_IN} measurements a day.` },
+  first:  { title: 'Keep this measurement?', sub: () => `It's only saved in this browser. Sign in free to keep it in your account, open it on any device and get ${FREE_ACCOUNT} more free measurements.` },
   export: { title: 'Exported. Keep the project too?', sub: () => 'Sign in free and your measurements are saved to your account, so you can reopen and change them later.' },
 };
 let _nudgeCount = 0;

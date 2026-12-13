@@ -19,12 +19,12 @@ function html() {
 <p style="font-size:20px;font-weight:700;margin:0 0 12px">Welcome to Mesuro</p>
 <p style="font-size:15px;line-height:1.55;margin:0 0 14px">Your free account is ready. Here is what it gives you:</p>
 <ul style="font-size:15px;line-height:1.7;margin:0 0 18px;padding-left:20px">
-<li><strong>25 measurements a day</strong> instead of 20.</li>
+<li><strong>20 more free measurements</strong>, on top of the first 10.</li>
 <li><strong>Your last 3 measurements saved</strong> to your account, so you can reopen and change them on any device.</li>
 </ul>
 <p style="margin:0 0 22px">${btn("https://mesu.ro/app/?from=welcome", "Open Mesuro")}</p>
 <p style="font-size:14px;line-height:1.55;color:#4a525d;margin:0 0 10px">Your saved measurements, plan and settings are on your <a href="https://mesu.ro/account/" style="color:#0F7A5C">account page</a>.</p>
-<p style="font-size:14px;line-height:1.55;color:#4a525d;margin:0">Need more? <a href="https://mesu.ro/pricing/" style="color:#0F7A5C">Mesuro Pro</a> removes the daily limit and keeps your last 100 measurements, for $29/year.</p>
+<p style="font-size:14px;line-height:1.55;color:#4a525d;margin:0">Need more? <a href="https://mesu.ro/pricing/" style="color:#0F7A5C">Mesuro Pro</a> gives unlimited measurements and keeps your last 100, for $29/year.</p>
 </div>
 <p style="font-size:12px;color:#69727e;line-height:1.5;margin:16px 4px 0">You get this email once, because you created a Mesuro account. Questions? Just reply. Mesuro, Lausanne, Switzerland · <a href="https://mesu.ro/privacy/" style="color:#69727e">Privacy</a></p>
 </div></body></html>`;
@@ -32,12 +32,12 @@ function html() {
 const text = `Welcome to Mesuro
 
 Your free account is ready:
-- 25 measurements a day instead of 20.
+- 20 more free measurements, on top of the first 10.
 - Your last 3 measurements saved to your account, so you can reopen and change them on any device.
 
 Open Mesuro: https://mesu.ro/app/?from=welcome
 Your account: https://mesu.ro/account/
-Mesuro Pro removes the daily limit and keeps your last 100 measurements, for $29/year: https://mesu.ro/pricing/
+Mesuro Pro gives unlimited measurements and keeps your last 100, for $29/year: https://mesu.ro/pricing/
 
 You get this email once, because you created a Mesuro account. Questions? Just reply.`;
 
