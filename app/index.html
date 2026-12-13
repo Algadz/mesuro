@@ -1512,10 +1512,8 @@
 
     <div class="group g-file" aria-label="File">
       <label id="loadLabel" class="tbtn" data-tip="Open image(s) or PDF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M12 10v6M9 13l3-3 3 3"/></svg><span class="lbl" id="loadLabelTxt">Open</span>
-        <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf,.mesuro" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       </label>
-      <button type="button" class="tbtn" id="btnSaveProject" onclick="saveProject()" disabled data-tip="Save project (.mesuro)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="lbl" data-i18n="save_proj">Save project</span></button>
-      <button type="button" class="tbtn" id="btnLoadProject" onclick="document.getElementById('projectInput').click()" data-tip="Open a saved project (.mesuro)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 4v11M8 11l4 4 4-4"/></svg><span class="lbl" data-i18n="load_proj">Load</span></button>
       <input type="file" id="projectInput" accept=".mesuro" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     </div>
 
@@ -1891,8 +1889,6 @@
       </div></div>
       <div class="msec m-phone"><div class="mlbl">File</div><div class="mgrid">
         <label class="mitem" for="mFileInput" onclick="mCloseSheets()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M12 10v6M9 13l3-3 3 3"/></svg><span>Open image</span></label>
-        <button type="button" class="mitem needs-img" id="mSaveProj" onclick="mAct(saveProject)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span>Save project</span></button>
-        <button type="button" class="mitem" id="mLoadProj" onclick="mAct(()=>document.getElementById('projectInput').click())"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M12 4v11M8 11l4 4 4-4"/></svg><span>Open project</span></button>
         <button type="button" class="mitem" id="mAutosave" onclick="mAct(()=>mOpenSheet('saveSheet'))"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A4.5 4.5 0 0 0 17.5 7a6 6 0 0 0-11.3 2A4 4 0 0 0 7 17h11"/><path d="m9.5 13 2 2 4-4"/></svg><span>Autosave</span><small id="mAutosaveState"></small></button>
       </div></div>
       <div class="msec"><div class="mlbl">Image &amp; scale</div><div class="mgrid">
@@ -1929,7 +1925,8 @@
     <header class="msheet-head"><span>Autosave</span><button type="button" class="fp-x" onclick="mCloseSheets()" aria-label="Close">✕</button></header>
     <div class="msheet-body">
       <div class="save-card">
-        <p class="save-lead">Your images, scale and measurements are kept in this browser as you work, so you can close the tab and pick up where you left off. Nothing is uploaded.</p>
+        <p class="save-lead">Your images, scale and measurements are kept in this browser as you work, so you can close the tab and pick up where you left off.</p>
+        <p class="save-lead" id="saveAcct"></p>
         <p class="save-status" id="saveStatus"></p>
         <label class="save-toggle"><input type="checkbox" id="saveToggle" onchange="setAutosave(this.checked)"><span class="sw" aria-hidden="true"></span><span>Keep my work on this device</span></label>
         <button type="button" class="plan-link danger" id="saveDelete" onclick="deleteSavedWork()">Delete saved work</button>
@@ -2046,11 +2043,6 @@
         <button id="mExpPdf" onclick="exportPDF()" disabled style="flex:1;height:44px;background:var(--panel-2);border:none;border-radius:8px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit;">PDF report</button>
         <button id="mExpCsv" onclick="exportCSV()" disabled style="flex:1;height:44px;background:var(--panel-2);border:none;border-radius:8px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit;">CSV</button>
         <button id="mExpDxf" onclick="exportDXF()" disabled style="flex:1;height:44px;background:var(--panel-2);border:none;border-radius:8px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit;">DXF</button>
-      </div>
-      <div style="height:0.5px;background:var(--panel-2);margin:4px 0;"></div>
-      <div style="display:flex;gap:8px;">
-        <button id="mExpSave" onclick="saveProject()" disabled style="flex:1;height:44px;background:var(--panel-2);border:none;border-radius:8px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit;">Save .mesuro</button>
-        <button onclick="document.getElementById('projectInput').click()" style="flex:1;height:44px;background:var(--panel-2);border:none;border-radius:8px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit;">Load .mesuro</button>
       </div>
     </div>
   </div>
@@ -2750,7 +2742,6 @@ const ctx = cv.getContext('2d');
 const ca  = document.getElementById('canvasArea');
 const cp  = document.getElementById('canvasPad'); // sizing container (excludes filmstrip)
 const btnScale    = document.getElementById('btnScale');
-const btnSaveProject = document.getElementById('btnSaveProject');
 const btnMeasure  = document.getElementById('btnMeasure');
 const btnDiam     = document.getElementById('btnDiam');
 const btnAngle    = document.getElementById('btnAngle');
@@ -5155,7 +5146,7 @@ function updUI() {
   const isPtCoordMode=mode==='ptc';
   const isArea=mode==='pa', isPerim=mode==='pp';
 
-  disableButtons(['btnScale','btnSaveProject','btnAngle','btnZoom','btnMag','btnExport','btnExportCSV','btnExportPDF','btnExportDXF','btnNote','btnRotL','btnRotR','btnStraighten'], !hasImg);
+  disableButtons(['btnScale','btnAngle','btnZoom','btnMag','btnExport','btnExportCSV','btnExportPDF','btnExportDXF','btnNote','btnRotL','btnRotR','btnStraighten'], !hasImg);
   disableButtons(['btnMeasure','btnDiam','btnArea','btnPerim'], !hasImg);
   const btnScaleApplyAll = document.getElementById('btnScaleApplyAll');
   const btnScaleHideAll = document.getElementById('btnScaleHideAll');
@@ -6169,16 +6160,6 @@ function buildProjectData() {
     currentPage: currentPageIdx,
     pages: pageData
   };
-}
-function saveProject() {
-  if (!pages.length) return;
-  t('proj_save');
-  const project = buildProjectData();
-  const blob = new Blob([JSON.stringify(project)], { type: 'application/octet-stream' });
-  const a = document.createElement('a');
-  a.download = `mesu-${_ts()}.mesuro`;
-  a.href = URL.createObjectURL(blob); a.click(); URL.revokeObjectURL(a.href);
-  showToast(L('proj_saved'));
 }
 
 function applyProjectData(p, fallbackName) {
@@ -7425,7 +7406,7 @@ function updMobile() {
 
 
   // export buttons
-  ['mExpImg','mExpPdf','mExpCsv','mExpDxf','mExpSave'].forEach(id => {
+  ['mExpImg','mExpPdf','mExpCsv','mExpDxf'].forEach(id => {
     const b = document.getElementById(id); if(b) b.disabled=!hasImg;
   });
 
@@ -8091,7 +8072,7 @@ function _asRender() {
   let short = '', long = '';
   if (!on) { short = 'Autosave off'; long = 'Autosave is off. Your work is not kept after you close the tab.'; }
   else if (_AS.state === 'saving') { short = 'Saving…'; long = 'Saving…'; }
-  else if (_AS.state === 'error') { short = 'Not saved'; long = 'Could not save in this browser (storage full or blocked). Use Save project to keep a copy.'; }
+  else if (_AS.state === 'error') { short = 'Not saved'; long = 'Could not save in this browser (storage full or blocked). Sign in to keep it in your account.'; }
   else if (_AS.state === 'saved') { short = 'Saved in this browser'; long = 'Last saved at ' + _hhmm(_AS.savedAt) + '.'; }
   else { short = 'Autosave on'; long = 'Your work will be saved here as soon as you open an image.'; }
   const A = window.MesuroAcct || {}, C = A.cloud || {};
@@ -8117,6 +8098,10 @@ function _asRender() {
   }
   const si = document.getElementById('sbSignin'); if (si) si.hidden = !hasImg || !!A.user || !A.ready;
   const pv = document.getElementById('sbPriv'); if (pv) pv.hidden = !!A.user;
+  const sa = document.getElementById('saveAcct');
+  if (sa) sa.innerHTML = A.user
+    ? `Your measurements are also saved to your <a href="../account/">account</a> (your last ${typeof CLOUD_FREE !== 'undefined' ? CLOUD_FREE : 3}, or ${typeof CLOUD_PRO !== 'undefined' ? CLOUD_PRO : 100} with Pro).`
+    : `This copy stays in this browser only. <a href="#" onclick="event.preventDefault();mCloseSheets();mesuroOpenAuth('save_sheet')">Sign in</a> to keep your measurements in your account and open them on any device.`;
   const dp = document.getElementById('dzPrivacy');
   if (dp) dp.textContent = A.user ? 'Signed in · your measurements are saved to your account.' : 'Files stay on your device.';
   const ms = document.getElementById('mAutosaveState'); if (ms) ms.textContent = on ? (_AS.state === 'saved' ? 'Saved ' + _hhmm(_AS.savedAt) : _AS.state === 'error' ? 'Not saved' : 'On') : 'Off';
