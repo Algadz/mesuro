@@ -440,6 +440,22 @@
     100% { box-shadow: 0 0 0 0 rgba(29,158,117,0); }
   }
   .scale-pulse-once { animation: scalePulseOnce .6s ease-out 2; }
+  #tbScale[hidden], .tool-sep[hidden], #mBtnScale[hidden], #btnScale[hidden] { display: none !important; }
+  @keyframes scaleRing { 0% { box-shadow: 0 0 0 0 rgba(232,163,61,.6); } 70% { box-shadow: 0 0 0 11px rgba(232,163,61,0); } 100% { box-shadow: 0 0 0 0 rgba(232,163,61,0); } }
+  #scaleStatus.scale-cta { display: inline-flex !important; align-items: center; justify-content: center; gap: 7px; background: #E8A33D !important; color: #1b1307 !important; border: 0 !important; border-radius: 10px !important; font: 700 14px/1 Inter, system-ui, sans-serif !important; letter-spacing: 0 !important; padding: 0 16px !important; min-width: 0 !important; max-width: none !important; cursor: pointer; white-space: nowrap; animation: scaleRing 1.8s ease-out infinite !important; }
+  #scaleStatus.scale-cta:hover { background: #F0B254 !important; }
+  #scaleStatus.scale-cta svg { flex-shrink: 0; }
+  #scaleStatus.scale-cta.no-img { background: transparent !important; color: var(--text-muted) !important; border: 1px dashed var(--border) !important; animation: none !important; cursor: default; }
+  #scaleTip { position: fixed; z-index: 1400; width: 280px; background: #E8A33D; color: #1b1307; border-radius: 12px; padding: 13px 15px 12px; font: 13.5px/1.45 Inter, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  #scaleTip::before { content: ''; position: absolute; top: -6px; left: var(--ax, 40px); width: 14px; height: 14px; background: #E8A33D; transform: rotate(45deg); }
+  #scaleTip b { display: block; font-size: 15px; margin-bottom: 3px; }
+  #scaleTip .st-acts { display: flex; gap: 14px; margin-top: 9px; }
+  #scaleTip .st-acts button { width: auto !important; background: none; border: 0; padding: 0; font: 700 13.5px Inter, sans-serif; color: #1b1307; border-bottom: 1.5px solid; cursor: pointer; }
+  .scale-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+  .scale-presets button { font-size: 12px !important; padding: 4px 9px !important; border-radius: 99px !important; border: 1px solid var(--border, #444) !important; background: transparent !important; color: var(--text-soft, #bbb) !important; cursor: pointer; width: auto !important; }
+  .scale-presets button:hover { border-color: #E8A33D !important; color: #E8A33D !important; }
+  #sUnit { min-width: 64px; }
+  .scale-presets-label { font-size: 11.5px; color: var(--text-muted, #888); margin: 10px 0 6px; }
 
   #vpWrap {
     position: fixed;
@@ -1492,7 +1508,7 @@
   <!-- mobile topbar (hidden on desktop) -->
   <div id="mobileTopbar">
     <div id="mobileToolsScroll">
-      <button class="m-tbtn m-sc" id="mBtnScale"   onclick="scFactor?doScaleReset():doScale()"   disabled><span class="m-ti">⊘</span><span class="m-tt">Scale</span></button>
+      <button class="m-tbtn m-sc" id="mBtnScale" hidden  onclick="scFactor?doScaleReset():doScale()"   disabled><span class="m-ti">⊘</span><span class="m-tt">Scale</span></button>
       <button class="m-tbtn m-di" id="mBtnMeasure" onclick="mToolTap('dist')"  disabled><span class="m-ti">↔</span><span class="m-tt">Distance ▾</span></button>
       <button class="m-tbtn m-dm" id="mBtnDiam"    onclick="mToolTap('diam')"  disabled><span class="m-ti">⌀</span><span class="m-tt">Diameter ▾</span></button>
       <button class="m-tbtn m-an" id="mBtnAngle"   onclick="mToolTap('angle')" disabled><span class="m-ti">∠</span><span class="m-tt">Angle ▾</span></button>
@@ -1526,7 +1542,7 @@
     <div class="group g-scale" aria-label="Scale">
       <span class="glabel" data-i18n="SCALE">SCALE</span>
       <div id="scaleStatus" class="no-scale">pixel mode</div>
-      <button type="button" class="tbtn tbtn-text" id="btnScale" onclick="scFactor?doScaleReset():doScale()" disabled>Set</button>
+      <button type="button" class="tbtn tbtn-text" id="btnScale" onclick="if(scFactor){doScaleReset();} doScale();" title="Draw a new scale line" disabled hidden>Redo</button>
       <button type="button" class="tbtn x-bulk" id="btnScaleApplyAll" onclick="applyScaleToAllPages()" disabled data-tip="Apply this scale to all pages" aria-label="Apply scale to all pages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></button>
       <button type="button" class="tbtn x-bulk" id="btnScaleHideAll" onclick="setScaleVisibleAll(false)" disabled data-tip="Hide scale bar on all pages" aria-label="Hide scale"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-2.2 3.2M6.6 6.6C3.9 8.4 2.5 12 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="m3 3 18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
       <button type="button" class="tbtn x-bulk" id="btnScaleShowAll" onclick="setScaleVisibleAll(true)" disabled data-tip="Show scale bar on all pages" aria-label="Show scale"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -1639,8 +1655,8 @@
 
     <!-- ===== Floating tool palette ===== -->
     <nav id="toolbar" class="fpanel no-dz" aria-label="Measurement tools">
-      <button type="button" class="tool-btn" id="tbScale" onclick="doScale()" disabled data-tip="Set scale" data-key="S" aria-label="Set scale" style="--tc:#1D9E75"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21z"/><path d="m7 12 2 2M10 9l1.5 1.5M13 6l2 2"/></svg><span class="tl">Scale</span></button>
-      <div class="tool-sep"></div>
+      <button type="button" class="tool-btn" id="tbScale" hidden onclick="doScale()" disabled data-tip="Set scale" data-key="S" aria-label="Set scale" style="--tc:#1D9E75"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21z"/><path d="m7 12 2 2M10 9l1.5 1.5M13 6l2 2"/></svg><span class="tl">Scale</span></button>
+      <div class="tool-sep" hidden></div>
       <button type="button" class="tool-btn" id="btnMeasure" onclick="doMeasure()" disabled data-tip="Distance" data-key="L" aria-label="Distance" style="--tc:#EF9F27"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="m7 9-3 3 3 3M17 9l3 3-3 3"/><path d="M4 6v12M20 6v12" opacity=".45"/></svg><span class="tl">Distance</span></button>
       <button type="button" class="tool-btn" id="btnDiam" onclick="doDiam()" disabled data-tip="Diameter" data-key="D" aria-label="Diameter" style="--tc:#5DCAA5"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/></svg><span class="tl">Diameter</span></button>
       <button type="button" class="tool-btn" id="btnAngle" onclick="doAngle()" disabled data-tip="Angle" data-key="A" aria-label="Angle" style="--tc:#D4537E"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M4 20 14.5 5"/><path d="M10 20a6 6 0 0 0-2.5-4.9"/></svg><span class="tl">Angle</span></button>
@@ -1799,7 +1815,16 @@
         <p data-i18n="line_represents">The line you drew represents:</p>
         <div class="modal-inputs">
           <input type="number" id="sVal" placeholder="e.g. 100" min="0.001" step="any">
-          <input type="text" id="sUnit" value="mm">
+          <input type="text" id="sUnit" value="mm" list="sUnitList" autocomplete="off">
+          <datalist id="sUnitList"><option value="mm"><option value="cm"><option value="m"><option value="µm"><option value="in"><option value="ft"></datalist>
+        </div>
+        <div class="scale-presets-label">Or pick a known object in your photo:</div>
+        <div class="scale-presets">
+          <button type="button" onclick="scalePreset(85.6,'mm','card')">Bank card · 85.6 mm</button>
+          <button type="button" onclick="scalePreset(210,'mm','a4')">A4 width · 210 mm</button>
+          <button type="button" onclick="scalePreset(297,'mm','a4_long')">A4 height · 297 mm</button>
+          <button type="button" onclick="scalePreset(23.25,'mm','euro1')">€1 coin · 23.25 mm</button>
+          <button type="button" onclick="scalePreset(8.5,'in','letter')">US Letter width · 8.5 in</button>
         </div>
         <div class="modal-footer">
           <button onclick="cancelScale()" style="width:auto">Cancel</button>
@@ -2310,8 +2335,8 @@ var LANGS = {
     not_set:'Not set', undo:'↩ Undo', clear_all:'Clear all', no_meas:'No measurements yet',
     save_proj:'Save project', load_proj:'Load', original:'↩ Original',
     load_img:'Load image(s) or PDF', rotate:'↻ 90°',
-    scale_set:'Set', scale_reset:'Reset', scale_cancel:'Cancel',
-    define_scale:'Define scale', line_represents:'The line you drew represents:',
+    scale_set:'Set', scale_reset:'Redo', scale_cancel:'Cancel',
+    define_scale:'Set the scale', line_represents:'What is the real length of the line you drew?',
     set_scale_btn:'Set scale',
     add_note:'Add note', note_placeholder_p:'Enter the text for this annotation:',
     note_placeholder:'e.g. crack, 2mm gap', add_note_btn:'Add note',
@@ -2336,8 +2361,8 @@ var LANGS = {
     loading_pdf:'Loading PDF…', pdf_not_loaded:'PDF.js not loaded yet — try again',
     copied:'Copied: ',
     // hints
-    h_scale_a:'Click start of scale line (Ctrl=snap 45°) — Esc to cancel',
-    h_scale_b:'Click end point (Ctrl=snap 45°) — Esc',
+    h_scale_a:'Scale, step 1/2 · Click the start of something whose real length you know (Ctrl = snap 45°) · Esc to cancel',
+    h_scale_b:'Scale, step 2/2 · Click its end (Ctrl = snap 45°) · Esc to cancel',
     h_dist_a:'L — click start point (Ctrl=snap 45°)',
     h_dist_b:'Click end point (Ctrl=snap 45°) — Esc',
     h_dist_next:'Click next start — Esc to stop',
@@ -2356,7 +2381,7 @@ var LANGS = {
     h_rect_ready:'Drag corners to adjust, then click Apply',
     st_labels:['top-left','top-right','bottom-right','bottom-left'],
     // mobile hints
-    mh_scale_a:'Tap start of scale line', mh_scale_b:'Tap end of scale line',
+    mh_scale_a:'Scale 1/2 · Tap the start of a length you know', mh_scale_b:'Scale 2/2 · Tap its end',
     mh_dist_a:'Tap start point', mh_dist_b:'Tap end point',
     mh_diam_a:'Tap center', mh_diam_b:'Tap edge point',
     mh_angle_a:'Tap first arm', mh_angle_b:'Tap vertex', mh_angle_c:'Tap second arm',
@@ -4204,7 +4229,7 @@ function closeSubPanels() {
   const ids = ['subDist','subDiam','subArea','subPerim','subAngle','subPtCoord'];
   ids.forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
 }
-function doScale()      { if(mode==='sa'||mode==='sb'){stopTool();return;} stopTool(); mode='sa'; setHint(L('h_scale_a')); updUI(); }
+function doScale()      { if(mode==='sa'||mode==='sb'){stopTool();return;} stopTool(); mode='sa'; setHint(L('h_scale_a')); scaleTipDone('start'); t('scale_start', { redo: !!scFactor }); updUI(); }
 function doScaleReset() {
   pushHistory();
   scLine = null; scPx = null; scFactor = null; scaleVisible = true;
@@ -4731,6 +4756,7 @@ function showScaleEditModal() {
 }
 
 function cancelScale() {
+  if (!_scEditMode) t('scale_cancel');
   _scEditMode = false;
   modal.style.display='none'; document.body.style.overflow='';
   pLine=null; stopTool();
@@ -4752,10 +4778,55 @@ function confirmScale(applyAll) {
     scaleVisible = true;
     pLine=null;
   }
+  const wasNew = !!scLine && !_scEditMode;
   modal.style.display='none'; document.body.style.overflow=''; t('use_scale', {unit:scUnit, value:+sv.value}); stopTool();
   _recomputePtCoordPoints();
   if (applyAll) applyScaleToAllPages();
+  if (wasNew && !meas.length) {          // next step: measure
+    showToast('✓ Scale set. Now pick a tool to measure', 3200);
+    const nx = document.getElementById(isMob() ? 'mBtnMeasure' : 'btnMeasure');
+    if (nx) { nx.classList.remove('scale-pulse-once'); void nx.offsetWidth; nx.classList.add('scale-pulse-once'); nx.addEventListener('animationend', () => nx.classList.remove('scale-pulse-once'), { once: true }); }
+  }
 }
+function scalePreset(v, unit, key) {
+  const sv = document.getElementById('sVal'), su = document.getElementById('sUnit');
+  sv.value = v; su.value = unit; sv.style.borderColor = '';
+  t('scale_preset', { object: key });
+}
+
+/* ── First-time hint pointing at the Set scale button ── */
+function _scaleIcon() { return SCALE_ICON_SVG; }
+var SCALE_ICON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/></svg>';
+let _scaleTipTimer = null;
+function _scaleTipSeen() { try { return localStorage.getItem('mesuro_scale_tip') === '1'; } catch (e) { return true; } }
+function scaleTipDone(how) {
+  const was = !!document.getElementById('scaleTip');
+  try { localStorage.setItem('mesuro_scale_tip', '1'); } catch (e) {}
+  hideScaleTip();
+  if (was && how) t('scale_tip_' + how);
+}
+function hideScaleTip() { clearTimeout(_scaleTipTimer); _scaleTipTimer = null; const el = document.getElementById('scaleTip'); if (el) el.remove(); }
+function maybeShowScaleTip() {
+  if (_scaleTipSeen() || _scaleTipTimer || document.getElementById('scaleTip')) return;
+  _scaleTipTimer = setTimeout(() => {
+    _scaleTipTimer = null;
+    const anchor = document.getElementById('scaleStatus');
+    if (!img || scFactor || !anchor || !anchor.offsetParent || _scaleTipSeen()) return;
+    const r = anchor.getBoundingClientRect(), w = Math.min(290, innerWidth - 20);
+    const left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - 60));
+    const tip = document.createElement('div');
+    tip.id = 'scaleTip'; tip.className = 'no-dz'; tip.setAttribute('role', 'dialog');
+    tip.style.cssText = `left:${left}px;top:${r.bottom + 12}px;width:${w}px;--ax:${Math.max(14, r.left + r.width / 2 - left - 7)}px`;
+    tip.innerHTML = '<b>First, set the scale</b>Draw a line over something whose real length you know (a ruler, a dimension, a bank card), then type that length. Every measurement will then be in real units.'
+      + '<div class="st-acts"><button type="button" data-a="go">Set scale</button><button type="button" data-a="skip">Skip, use pixels</button></div>';
+    ['click', 'mousedown', 'pointerdown', 'touchend'].forEach(ev => tip.addEventListener(ev, e => e.stopPropagation()));
+    tip.querySelector('[data-a="go"]').onclick = () => doScale();
+    tip.querySelector('[data-a="skip"]').onclick = () => scaleTipDone('skip');
+    document.body.appendChild(tip);
+    t('scale_tip_show', { mobile: isMob() });
+  }, 900);
+}
+window.addEventListener('resize', hideScaleTip);
 // click-to-clear preset value, restore on blur if empty
 document.getElementById('sVal').addEventListener('click', function() { this.select(); });
 document.getElementById('sVal').addEventListener('focus', function() { this.select(); });
@@ -5176,8 +5247,13 @@ function updUI() {
   const isLabelDragUI = mode==='drag' && dragState && dragState.field==='label';
   cv.style.cursor=activeTool?(magEnabled?'none':'crosshair'):isLabelDragUI?'grab':isPointDragUI?'default':mode==='drag'?'grabbing':(mode==='st'?'crosshair':zoomEnabled?'grab':'default');
 
-  if (hasSc) { scaleStatus.textContent=`${(1/scFactor).toFixed(2)} px\u202f=\u202f1\u202f${scUnit}`; scaleStatus.style.color='#1D9E75'; scaleStatus.classList.add('has-scale'); scaleStatus.classList.remove('no-scale','has-img'); scaleStatus.title=''; }
-  else { scaleStatus.textContent='pixel mode'; scaleStatus.style.color=''; scaleStatus.classList.remove('has-scale'); scaleStatus.classList.add('no-scale'); if(hasImg){scaleStatus.classList.add('has-img');scaleStatus.title='Measuring in pixels — click to set a real-world scale';}else{scaleStatus.classList.remove('has-img');scaleStatus.title='';} }
+  const _bsc = document.getElementById('btnScale'); if (_bsc) _bsc.hidden = !hasSc;
+  if (hasSc) { scaleStatus.textContent=`✓ ${isMob() ? '' : 'Scale: '}${+(scPx * scFactor).toPrecision(4)}\u202f${scUnit}`; scaleStatus.style.color='#1D9E75'; scaleStatus.classList.add('has-scale'); scaleStatus.classList.remove('no-scale','has-img','scale-cta','no-img'); scaleStatus.title=isMob()?'':'Scale set. Click to change the length'; scaleStatus.setAttribute('role','button'); }
+  else {
+    scaleStatus.innerHTML = (SCALE_ICON_SVG || '') + '<span>Set scale</span>';
+    scaleStatus.style.color=''; scaleStatus.classList.remove('has-scale'); scaleStatus.classList.add('no-scale','scale-cta'); scaleStatus.classList.toggle('no-img', !hasImg); scaleStatus.setAttribute('role','button');
+    if(hasImg){scaleStatus.classList.add('has-img');scaleStatus.title='Step 1: tell Mesuro how big things are, so results are in mm, cm or inches';}else{scaleStatus.classList.remove('has-img');scaleStatus.title='Open an image first';}
+  }
 
   measCount.textContent=meas.length?`${meas.length}`:'';
   const ra = document.getElementById('resultsActions');
@@ -7972,8 +8048,7 @@ function hidePrivacyModal() {
   const _upd = updUI;
   updUI = function () {
     const r = _upd.apply(this, arguments);
-    const sc = document.getElementById('scaleStatus');
-    if (sc && isMob() && !scFactor) sc.textContent = img ? 'Set scale' : 'No image';
+    if (img && !scFactor && mode !== 'sa' && mode !== 'sb') maybeShowScaleTip(); else hideScaleTip();
     return r;
   };
   // Phones: tapping the scale chip starts calibration (desktop keeps inline editing)
