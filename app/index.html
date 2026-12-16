@@ -1512,7 +1512,7 @@
 
     <div class="group g-file" aria-label="File">
       <label id="loadLabel" class="tbtn" data-tip="Open image(s) or PDF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M12 10v6M9 13l3-3 3 3"/></svg><span class="lbl" id="loadLabelTxt">Open</span>
-        <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf,.mesuro" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <input type="file" id="fileInput" accept="image/*,.heic,.heif,.pdf,application/pdf,.mesuro" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       </label>
       <input type="file" id="projectInput" accept=".mesuro" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     </div>
@@ -1630,7 +1630,7 @@
       </div>
       <div id="dzPrivacy">Files stay on your device.</div>
       <div id="dzRecent" class="no-dz"></div>
-      <input type="file" id="mFileInput" accept="image/*,.pdf,application/pdf" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
+      <input type="file" id="mFileInput" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
     </div>
     <canvas id="cv"></canvas>
     <canvas id="magOverlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
@@ -3142,6 +3142,45 @@ ca.addEventListener('drop', e => {
 });
 
 
+/* ── HEIC / HEIF (iPhone photos) ──
+   Safari opens them natively. Other browsers can't, so the file is converted to JPEG in the browser
+   with libheif (heic-to, loaded only when needed). Nothing is uploaded. */
+const HEIC_LIB_URL = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
+let _heicLibPromise = null;
+function _isHeic(file) { return /\.(heic|heif)$/i.test(file.name || '') || /^image\/hei[cf]/i.test(file.type || ''); }
+function _loadHeicLib() {
+  if (window.HeicTo) return Promise.resolve(window.HeicTo);
+  if (!_heicLibPromise) _heicLibPromise = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = HEIC_LIB_URL; sc.async = true;
+    sc.onload = () => window.HeicTo ? resolve(window.HeicTo) : reject(new Error('HEIC decoder missing'));
+    sc.onerror = () => { _heicLibPromise = null; reject(new Error('HEIC decoder failed to load')); };
+    document.head.appendChild(sc);
+  });
+  return _heicLibPromise;
+}
+async function _openHeic(file) {
+  showToast('Converting iPhone photo (HEIC)…', 8000);
+  const t0 = performance.now();
+  try {
+    const HeicTo = await _loadHeicLib();
+    const jpg = await HeicTo({ blob: file, type: 'image/jpeg', quality: 0.95 });
+    const out = new File([jpg], file.name, { type: 'image/jpeg' });
+    out._heicConverted = true;
+    showToast('Photo converted', 1200);
+    t('heic_convert', { ok: true, ms: Math.round(performance.now() - t0) });
+    loadImg(out);
+  } catch (e) {
+    t('heic_convert', { ok: false });
+    showToast('Could not open this HEIC photo. Export it as JPEG and try again.', 5000);
+  }
+}
+function _imgLoadFailed(file) {
+  if (_isHeic(file) && !file._heicConverted) { _openHeic(file); return; }
+  t('load_image_failed', { ext: (file.name || '').split('.').pop().toLowerCase().slice(0, 8) });
+  showToast(`Could not open “${file.name}”. Try a JPEG, PNG or PDF.`, 4500);
+}
+
 function loadImg(file) {
   const i = new Image();
   const url = URL.createObjectURL(file);
@@ -3164,6 +3203,7 @@ function loadImg(file) {
   };
   i.onerror = () => {
     URL.revokeObjectURL(url);
+    if (_isHeic(file) && !file._heicConverted) { _openHeic(file); return; }   // browser can't decode HEIC
     // Fallback: readAsDataURL (for iOS compatibility)
     const r = new FileReader();
     r.onload = ev => {
@@ -3180,10 +3220,10 @@ function loadImg(file) {
         const _mts = document.getElementById('mobileToolsScroll');
         if (_mts) _mts.scrollLeft = 0;
       };
-      i2.onerror = () => {};
+      i2.onerror = () => _imgLoadFailed(file);
       i2.src = ev.target.result;
     };
-    r.onerror = () => {};
+    r.onerror = () => _imgLoadFailed(file);
     r.readAsDataURL(file);
   };
   i.src = url;
