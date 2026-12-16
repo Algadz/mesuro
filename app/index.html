@@ -455,6 +455,14 @@
   .scale-presets button { font-size: 12px !important; padding: 4px 9px !important; border-radius: 99px !important; border: 1px solid var(--border, #444) !important; background: transparent !important; color: var(--text-soft, #bbb) !important; cursor: pointer; width: auto !important; }
   .scale-presets button:hover { border-color: #E8A33D !important; color: #E8A33D !important; }
   #sUnit { min-width: 64px; }
+  #scaleStatus.has-scale { cursor: pointer; }
+  #scaleMenu { position: fixed; z-index: 1450; background: var(--panel, #1f252d); color: var(--text, #e8ecf1); border: 1px solid var(--border, #333); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.35); padding: 6px; font: 13.5px/1.35 Inter, system-ui, sans-serif; }
+  #scaleMenu .sm-head { padding: 8px 10px 10px; border-bottom: 1px solid var(--border-soft, #2a2f37); margin-bottom: 4px; }
+  #scaleMenu .sm-head b { color: #1D9E75; }
+  #scaleMenu .sm-head span { display: block; font-size: 12px; color: var(--text-muted, #8c96a3); margin-top: 2px; }
+  #scaleMenu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  #scaleMenu button:hover { background: var(--hover, rgba(255,255,255,.06)); }
+  #scaleMenu .sm-danger { color: #E5484D; }
   .scale-presets-label { font-size: 11.5px; color: var(--text-muted, #888); margin: 10px 0 6px; }
 
   #vpWrap {
@@ -1658,7 +1666,7 @@
       <button type="button" class="tool-btn" id="tbScale" hidden onclick="doScale()" disabled data-tip="Set scale" data-key="S" aria-label="Set scale" style="--tc:#1D9E75"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21z"/><path d="m7 12 2 2M10 9l1.5 1.5M13 6l2 2"/></svg><span class="tl">Scale</span></button>
       <div class="tool-sep" hidden></div>
       <button type="button" class="tool-btn" id="btnMeasure" onclick="doMeasure()" disabled data-tip="Distance" data-key="L" aria-label="Distance" style="--tc:#EF9F27"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="m7 9-3 3 3 3M17 9l3 3-3 3"/><path d="M4 6v12M20 6v12" opacity=".45"/></svg><span class="tl">Distance</span></button>
-      <button type="button" class="tool-btn" id="btnDiam" onclick="doDiam()" disabled data-tip="Diameter" data-key="D" aria-label="Diameter" style="--tc:#5DCAA5"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/></svg><span class="tl">Diameter</span></button>
+      <button type="button" class="tool-btn" id="btnDiam" onclick="doDiam()" disabled data-tip="Diameter" data-key="D" aria-label="Diameter" style="--tc:#5DCAA5"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M5.5 12h13"/><path d="m8 9.5-2.5 2.5L8 14.5M16 9.5l2.5 2.5L16 14.5"/></svg><span class="tl">Diameter</span></button>
       <button type="button" class="tool-btn" id="btnAngle" onclick="doAngle()" disabled data-tip="Angle" data-key="A" aria-label="Angle" style="--tc:#D4537E"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M4 20 14.5 5"/><path d="M10 20a6 6 0 0 0-2.5-4.9"/></svg><span class="tl">Angle</span></button>
       <button type="button" class="tool-btn" id="btnArea" onclick="doArea()" disabled data-tip="Area" data-key="R" aria-label="Area" style="--tc:#9F77DD"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5 12 3.5l7 5-2.2 11H7.2z" fill="currentColor" fill-opacity=".18"/></svg><span class="tl">Area</span></button>
       <button type="button" class="tool-btn" id="btnPerim" onclick="doPerim()" disabled data-tip="Path" data-key="P" aria-label="Path" style="--tc:#F0994A"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 18 5-11 5 8 6-11"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="20" cy="4" r="1.6" fill="currentColor"/></svg><span class="tl">Path</span></button>
@@ -1817,14 +1825,6 @@
           <input type="number" id="sVal" placeholder="e.g. 100" min="0.001" step="any">
           <input type="text" id="sUnit" value="mm" list="sUnitList" autocomplete="off">
           <datalist id="sUnitList"><option value="mm"><option value="cm"><option value="m"><option value="µm"><option value="in"><option value="ft"></datalist>
-        </div>
-        <div class="scale-presets-label">Or pick a known object in your photo:</div>
-        <div class="scale-presets">
-          <button type="button" onclick="scalePreset(85.6,'mm','card')">Bank card · 85.6 mm</button>
-          <button type="button" onclick="scalePreset(210,'mm','a4')">A4 width · 210 mm</button>
-          <button type="button" onclick="scalePreset(297,'mm','a4_long')">A4 height · 297 mm</button>
-          <button type="button" onclick="scalePreset(23.25,'mm','euro1')">€1 coin · 23.25 mm</button>
-          <button type="button" onclick="scalePreset(8.5,'in','letter')">US Letter width · 8.5 in</button>
         </div>
         <div class="modal-footer">
           <button onclick="cancelScale()" style="width:auto">Cancel</button>
@@ -2336,7 +2336,7 @@ var LANGS = {
     save_proj:'Save project', load_proj:'Load', original:'↩ Original',
     load_img:'Load image(s) or PDF', rotate:'↻ 90°',
     scale_set:'Set', scale_reset:'Redo', scale_cancel:'Cancel',
-    define_scale:'Set the scale', line_represents:'What is the real length of the line you drew?',
+    define_scale:'Set the scale', line_represents:'What is the real length of the line you drew?', adjust_scale:'Change the scale length', scale_line_represents:'What is the real length of the scale line?',
     set_scale_btn:'Set scale',
     add_note:'Add note', note_placeholder_p:'Enter the text for this annotation:',
     note_placeholder:'e.g. crack, 2mm gap', add_note_btn:'Add note',
@@ -4788,6 +4788,36 @@ function confirmScale(applyAll) {
     if (nx) { nx.classList.remove('scale-pulse-once'); void nx.offsetWidth; nx.classList.add('scale-pulse-once'); nx.addEventListener('animationend', () => nx.classList.remove('scale-pulse-once'), { once: true }); }
   }
 }
+/* ── Menu on the scale button once a scale is set ── */
+function closeScaleMenu() { const m = document.getElementById('scaleMenu'); if (m) m.remove(); document.removeEventListener('pointerdown', _scaleMenuOutside, true); }
+function _scaleMenuOutside(e) { const m = document.getElementById('scaleMenu'); if (m && !m.contains(e.target) && e.target !== scaleStatus && !scaleStatus.contains(e.target)) closeScaleMenu(); }
+function toggleScaleMenu() {
+  if (document.getElementById('scaleMenu')) { closeScaleMenu(); return; }
+  if (!scFactor) return;
+  const r = scaleStatus.getBoundingClientRect(), w = 250;
+  const m = document.createElement('div');
+  m.id = 'scaleMenu'; m.className = 'no-dz'; m.setAttribute('role', 'menu');
+  m.style.cssText = `left:${Math.max(8, Math.min(innerWidth - w - 8, r.left))}px;top:${r.bottom + 8}px;width:${w}px`;
+  const len = +(scPx * scFactor).toPrecision(4);
+  m.innerHTML = `<div class="sm-head">Scale line = <b>${len} ${scUnit}</b><span>${(1 / scFactor).toFixed(2)} px per ${scUnit}</span></div>
+    <button type="button" data-a="edit">Change the length…</button>
+    <button type="button" data-a="redraw">Draw a new scale line</button>
+    <button type="button" data-a="vis">${scaleVisible ? 'Hide' : 'Show'} the scale line</button>
+    <button type="button" data-a="remove" class="sm-danger">Remove scale (use pixels)</button>`;
+  ['click', 'mousedown', 'touchend'].forEach(ev => m.addEventListener(ev, e => e.stopPropagation()));
+  m.addEventListener('click', e => {
+    const a = e.target.closest('button') && e.target.closest('button').dataset.a; if (!a) return;
+    closeScaleMenu(); t('scale_menu', { action: a });
+    if (a === 'edit') showScaleEditModal();
+    else if (a === 'redraw') { doScaleReset(); doScale(); }
+    else if (a === 'vis') { scaleVisible = !scaleVisible; draw(); updUI(); }
+    else if (a === 'remove') { doScaleReset(); showToast('Scale removed. Measuring in pixels', 2200); }
+  });
+  document.body.appendChild(m);
+  setTimeout(() => document.addEventListener('pointerdown', _scaleMenuOutside, true), 0);
+}
+window.addEventListener('resize', closeScaleMenu);
+
 function scalePreset(v, unit, key) {
   const sv = document.getElementById('sVal'), su = document.getElementById('sUnit');
   sv.value = v; su.value = unit; sv.style.borderColor = '';
@@ -4845,9 +4875,10 @@ document.getElementById('sVal').addEventListener('keydown', e => { if(e.key==='E
     scaleStatus.style.whiteSpace = '';
   }
 
-  scaleStatus.addEventListener('click', function() {
+  scaleStatus.addEventListener('click', function(e) {
     if (isMob() || _editing) return;
     if (!scFactor) { if (img) doScale(); return; }
+    e.stopPropagation(); toggleScaleMenu(); return;
     _editing = true;
 
     // The value this scale line represents in real-world units
@@ -5247,8 +5278,8 @@ function updUI() {
   const isLabelDragUI = mode==='drag' && dragState && dragState.field==='label';
   cv.style.cursor=activeTool?(magEnabled?'none':'crosshair'):isLabelDragUI?'grab':isPointDragUI?'default':mode==='drag'?'grabbing':(mode==='st'?'crosshair':zoomEnabled?'grab':'default');
 
-  const _bsc = document.getElementById('btnScale'); if (_bsc) _bsc.hidden = !hasSc;
-  if (hasSc) { scaleStatus.textContent=`✓ ${isMob() ? '' : 'Scale: '}${+(scPx * scFactor).toPrecision(4)}\u202f${scUnit}`; scaleStatus.style.color='#1D9E75'; scaleStatus.classList.add('has-scale'); scaleStatus.classList.remove('no-scale','has-img','scale-cta','no-img'); scaleStatus.title=isMob()?'':'Scale set. Click to change the length'; scaleStatus.setAttribute('role','button'); }
+  const _bsc = document.getElementById('btnScale'); if (_bsc) _bsc.hidden = true;
+  if (hasSc) { scaleStatus.textContent=`✓ ${isMob() ? '' : 'Scale: '}${+(scPx * scFactor).toPrecision(4)}\u202f${scUnit}`; scaleStatus.style.color='#1D9E75'; scaleStatus.classList.add('has-scale'); scaleStatus.classList.remove('no-scale','has-img','scale-cta','no-img'); scaleStatus.title='Scale set. Click to change it'; scaleStatus.setAttribute('role','button'); }
   else {
     scaleStatus.innerHTML = (SCALE_ICON_SVG || '') + '<span>Set scale</span>';
     scaleStatus.style.color=''; scaleStatus.classList.remove('has-scale'); scaleStatus.classList.add('no-scale','scale-cta'); scaleStatus.classList.toggle('no-img', !hasImg); scaleStatus.setAttribute('role','button');
@@ -8053,7 +8084,7 @@ function hidePrivacyModal() {
   };
   // Phones: tapping the scale chip starts calibration (desktop keeps inline editing)
   const sc = document.getElementById('scaleStatus');
-  if (sc) sc.addEventListener('click', () => { if (isMob() && img) doScale(); });
+  if (sc) sc.addEventListener('click', e => { if (!isMob() || !img) return; if (scFactor) { e.stopPropagation(); toggleScaleMenu(); } else doScale(); });
   window.addEventListener('resize', () => { if (!_isSheetLayout()) document.getElementById('resPanel').classList.remove('m-open'); });
   try {
     const pref = localStorage.getItem('mesu_res_collapsed');
