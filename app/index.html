@@ -1536,7 +1536,7 @@
 
     <div class="group g-file" aria-label="File">
       <label id="loadLabel" class="tbtn" data-tip="Open image(s) or PDF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M12 10v6M9 13l3-3 3 3"/></svg><span class="lbl" id="loadLabelTxt">Open</span>
-        <input type="file" id="fileInput" accept="image/*,.heic,.heif,.pdf,application/pdf,.mesuro" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <input type="file" id="fileInput" accept="image/*,.heic,.heif,.tif,.tiff,.cr2,.cr3,.nef,.arw,.dng,.raf,.orf,.rw2,.pdf,application/pdf,.mesuro" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       </label>
       <input type="file" id="projectInput" accept=".mesuro" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     </div>
@@ -1654,7 +1654,7 @@
       </div>
       <div id="dzPrivacy">Files stay on your device.</div>
       <div id="dzRecent" class="no-dz"></div>
-      <input type="file" id="mFileInput" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
+      <input type="file" id="mFileInput" accept="image/*,.heic,.heif,.tif,.tiff,.cr2,.cr3,.nef,.arw,.dng,.raf,.orf,.rw2,.pdf,application/pdf" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
     </div>
     <canvas id="cv"></canvas>
     <canvas id="magOverlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
@@ -2759,7 +2759,7 @@ function isPDF(file) {
 function isImage(file) {
   if (file.type.startsWith('image/')) return true;
   const ext = file.name.toLowerCase().split('.').pop();
-  return ['jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','tiff','tif','avif'].includes(ext);
+  return ['jpg','jpeg','png','gif','bmp','webp','svg','heic','heif','tiff','tif','avif','cr2','cr3','nef','arw','dng','raf','orf','rw2'].includes(ext);
 }
 
 
@@ -3200,8 +3200,124 @@ async function _openHeic(file) {
     showToast('Could not open this HEIC photo. Export it as JPEG and try again.', 5000);
   }
 }
+/* ── TIFF (microscopes, SEM, scanners) ──
+   Safari opens TIFF natively. Elsewhere it is decoded in the browser with UTIF.js (+ pako for
+   deflate), loaded only when needed, and converted to a lossless PNG. 16-bit greyscale images
+   (typical of microscopes) get an automatic contrast stretch so they don't look black.
+   Multi-page files: the largest page is opened. Nothing is uploaded. */
+const TIFF_LIBS = ['https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_inflate.min.js', 'https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js'];
+let _tiffLibPromise = null;
+function _isTiff(file) { return /\.tiff?$/i.test(file.name || '') || /^image\/tiff/i.test(file.type || ''); }
+function _isRaw(file) { return /\.(cr2|cr3|nef|arw|dng|raf|orf|rw2)$/i.test(file.name || ''); }
+function _loadScript(src) {
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(sc); });
+}
+function _loadTiffLib() {
+  if (window.UTIF) return Promise.resolve(window.UTIF);
+  if (!_tiffLibPromise) _tiffLibPromise = (async () => {
+    if (!window.pako) await _loadScript(TIFF_LIBS[0]);
+    await _loadScript(TIFF_LIBS[1]);
+    if (!window.UTIF) throw new Error('TIFF decoder missing');
+    return window.UTIF;
+  })().catch(e => { _tiffLibPromise = null; throw e; });
+  return _tiffLibPromise;
+}
+function _tiffToRGBA(UTIF, buf, ifd) {
+  const bps = ifd.t258 ? ifd.t258[0] : 1, intp = ifd.t262 ? ifd.t262[0] : 1, spp = ifd.t277 ? ifd.t277[0] : 1;
+  if (bps === 16 && spp === 1 && (intp === 1 || intp === 0)) {          // 16-bit greyscale: stretch to 8 bit
+    const w = ifd.width, h = ifd.height, n = w * h, d = ifd.data;
+    const le = new Uint8Array(buf, 0, 2)[0] === 0x49;
+    const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    const v = new Uint16Array(n);
+    for (let i = 0; i < n; i++) v[i] = dv.getUint16(i * 2, le);
+    const hist = new Uint32Array(65536); for (let i = 0; i < n; i++) hist[v[i]]++;
+    let lo = 0, hi = 65535, acc = 0; const cut = n * 0.001;
+    for (; lo < 65535; lo++) { acc += hist[lo]; if (acc > cut) break; }
+    acc = 0; for (; hi > 0; hi--) { acc += hist[hi]; if (acc > cut) break; }
+    const span = Math.max(1, hi - lo), out = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      let g = Math.round((v[i] - lo) * 255 / span); g = g < 0 ? 0 : g > 255 ? 255 : g;
+      if (intp === 0) g = 255 - g;
+      const q = i * 4; out[q] = out[q + 1] = out[q + 2] = g; out[q + 3] = 255;
+    }
+    return out;
+  }
+  return UTIF.toRGBA8(ifd);
+}
+async function _openTiff(file) {
+  showToast('Opening TIFF image…', 8000);
+  const t0 = performance.now();
+  try {
+    const UTIF = await _loadTiffLib();
+    const buf = await file.arrayBuffer();
+    const ifds = UTIF.decode(buf);
+    // largest page (skips thumbnails and masks)
+    let best = null;
+    for (const ifd of ifds) { const w = (ifd.t256 || [0])[0], h = (ifd.t257 || [0])[0]; if (!best || w * h > best.a) best = { ifd, a: w * h }; }
+    if (!best || !best.a) throw new Error('no image in TIFF');
+    UTIF.decodeImage(buf, best.ifd, ifds);
+    const rgba = _tiffToRGBA(UTIF, buf, best.ifd);
+    const c = document.createElement('canvas'); c.width = best.ifd.width; c.height = best.ifd.height;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, c.width * c.height * 4), c.width, c.height), 0, 0);
+    const png = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/png'));
+    const out = new File([png], file.name, { type: 'image/png' });
+    out._tiffConverted = true;
+    t('tiff_convert', { ok: true, ms: Math.round(performance.now() - t0), bits: (best.ifd.t258 || [8])[0], pages: ifds.length });
+    showToast('TIFF opened', 1200);
+    loadImg(out);
+  } catch (e) {
+    t('tiff_convert', { ok: false });
+    showToast('Could not open this TIFF. Save it as PNG or JPEG and try again.', 5000);
+  }
+}
+
+/* ── Camera RAW (CR2, CR3, NEF, ARW, DNG…) ──
+   Browsers can't develop RAW data, but every RAW file embeds a full-size JPEG preview made by the
+   camera. We find the largest baseline/progressive JPEG inside the file and open that. */
+function _findRawPreview(u) {
+  const SOF = new Set([0xC0, 0xC1, 0xC2]);           // decodable by browsers (not lossless SOF3)
+  let best = null;
+  for (let i = 0; i < u.length - 4; i++) {
+    if (u[i] !== 0xFF || u[i + 1] !== 0xD8 || u[i + 2] !== 0xFF) continue;
+    let j = i + 2, w = 0, h = 0, end = 0;
+    while (j + 4 < u.length && u[j] === 0xFF) {
+      const m = u[j + 1];
+      if (m === 0xFF) { j++; continue; }
+      const len = (u[j + 2] << 8) | u[j + 3];
+      if (len < 2) break;
+      if (SOF.has(m)) { h = (u[j + 5] << 8) | u[j + 6]; w = (u[j + 7] << 8) | u[j + 8]; }
+      else if (m >= 0xC3 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { w = h = 0; break; }
+      if (m === 0xDA) {                                // start of scan: find end of image
+        for (let k = j + 2 + len; k < u.length - 1; k++) if (u[k] === 0xFF && u[k + 1] === 0xD9) { end = k + 2; break; }
+        break;
+      }
+      j += 2 + len;
+    }
+    if (w && h && end && (!best || w * h > best.w * best.h)) best = { start: i, end, w, h };
+  }
+  return best;
+}
+async function _openRaw(file) {
+  showToast('Opening camera RAW photo…', 8000);
+  try {
+    const u = new Uint8Array(await file.arrayBuffer());
+    const p = _findRawPreview(u);
+    if (!p || p.w < 400) throw new Error('no usable preview');
+    const out = new File([u.slice(p.start, p.end)], file.name, { type: 'image/jpeg' });
+    out._rawConverted = true;
+    t('raw_open', { ok: true, w: p.w, ext: (file.name.split('.').pop() || '').toLowerCase() });
+    showToast(`Opened the camera's full-size preview (${p.w} × ${p.h})`, 2200);
+    loadImg(out);
+  } catch (e) {
+    t('raw_open', { ok: false, ext: (file.name.split('.').pop() || '').toLowerCase() });
+    showToast('Could not open this RAW file. Export the photo as JPEG and try again.', 5000);
+  }
+}
+
 function _imgLoadFailed(file) {
   if (_isHeic(file) && !file._heicConverted) { _openHeic(file); return; }
+  if (_isTiff(file) && !file._tiffConverted) { _openTiff(file); return; }
+  if (_isRaw(file) && !file._rawConverted) { _openRaw(file); return; }
   t('load_image_failed', { ext: (file.name || '').split('.').pop().toLowerCase().slice(0, 8) });
   showToast(`Could not open “${file.name}”. Try a JPEG, PNG or PDF.`, 4500);
 }
@@ -3229,6 +3345,8 @@ function loadImg(file) {
   i.onerror = () => {
     URL.revokeObjectURL(url);
     if (_isHeic(file) && !file._heicConverted) { _openHeic(file); return; }   // browser can't decode HEIC
+    if (_isTiff(file) && !file._tiffConverted) { _openTiff(file); return; }   // nor TIFF (except Safari)
+    if (_isRaw(file) && !file._rawConverted) { _openRaw(file); return; }      // nor camera RAW
     // Fallback: readAsDataURL (for iOS compatibility)
     const r = new FileReader();
     r.onload = ev => {
