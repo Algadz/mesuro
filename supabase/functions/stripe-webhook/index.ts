@@ -87,6 +87,10 @@ async function syncSubscription(sub: any): Promise<string> {
   }
   // Often arrives a moment before checkout.session.completed: keep the details for handleCheckout.
   await db.from("stripe_pending_subs").upsert({ subscription_id: sub.id, ...fields, updated_at: new Date().toISOString() });
+  // the checkout may have been handled in the same instant: apply to it if it exists by now
+  const late = await db.from("licenses").update({ plan: fields.plan, current_period_end: fields.current_period_end })
+    .eq("stripe_subscription_id", sub.id).select("key");
+  if (late.data?.length) { await db.from("stripe_pending_subs").delete().eq("subscription_id", sub.id); return "applied to license created meanwhile"; }
   return "pending (waiting for checkout)";
 }
 
