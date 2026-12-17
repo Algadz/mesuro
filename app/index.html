@@ -2790,7 +2790,23 @@ const toast       = document.getElementById('toast');
 const modal       = document.getElementById('scaleModal');
 
 /* ── analytics ── */
-function t(event, props) { try { if(typeof umami!=='undefined') umami.track(event, props||undefined); } catch(e){} }
+// Umami loads with `defer`, so events sent while the page starts (e.g. checkout_done on return
+// from Stripe) are queued and sent as soon as it is ready instead of being lost.
+const _tQueue = [];
+function t(event, props) {
+  try {
+    if (typeof umami !== 'undefined' && umami.track) { umami.track(event, props || undefined); return; }
+    if (_tQueue.length < 50) _tQueue.push([event, props]);
+    if (_tQueue.length === 1) {
+      let tries = 0;
+      const flush = () => {
+        if (typeof umami !== 'undefined' && umami.track) { while (_tQueue.length) { const [e, p] = _tQueue.shift(); try { umami.track(e, p || undefined); } catch (x) {} } return; }
+        if (++tries < 60) setTimeout(flush, 500); else _tQueue.length = 0;
+      };
+      setTimeout(flush, 300);
+    }
+  } catch (e) {}
+}
 const _entryParams = new URLSearchParams(location.search);
 const _appSource = _entryParams.get('from') || (document.referrer ? 'referrer' : 'direct');
 let _sessionMeasured = false;
@@ -8697,7 +8713,9 @@ async function cloudSaveNow() {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const out = await res.json().catch(() => ({}));
-    _CS.sig = sig; t('cloud_saved', { first: !(MesuroAcct.list && MesuroAcct.list.length) });
+    _CS.sig = sig;
+    _CS.tracked = _CS.tracked || new Set();                 // one event per project per visit, not per autosave
+    if (!_CS.tracked.has(first._cloudId)) { _CS.tracked.add(first._cloudId); t('cloud_saved', { first: !(MesuroAcct.list && MesuroAcct.list.length) }); }
     MesuroAcct.cloud = { id: first._cloudId, state: 'saved', at: new Date() };
     if (out.removed && !out.pro) {
       t('cloud_limit_replaced');
