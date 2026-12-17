@@ -178,7 +178,7 @@ function signedOut() {
     <p class="acct-sub">Free, no password: Google or a code by email.</p>
     <ul class="perks">
       <li>20 more free measurements</li>
-      <li>Your last 3 measurements saved, 100 with Pro</li>
+      <li>Your last 3 measurements saved for 30 days (100, kept, with Pro)</li>
       <li>Reopen them on any device</li>
     </ul>
     <button class="gbtn" onclick="google()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
@@ -264,7 +264,7 @@ function render() {
         </div>
       </div>`).join('')}${!pro && !S.q ? `
       <a class="item locked" href="../app/#pro" onclick="track('account_locked_slot')"><span class="lock">🔒</span>
-        <span>${S.list.length >= CLOUD_FREE ? 'Older measurements are replaced.' : `${CLOUD_FREE - S.list.length} free slot${CLOUD_FREE - S.list.length === 1 ? '' : 's'} left.`}<br><strong>Pro keeps your last ${CLOUD_PRO}</strong></span>
+        <span>${S.list.length >= CLOUD_FREE ? 'Free saves last 30 days.' : `${CLOUD_FREE - S.list.length} free slot${CLOUD_FREE - S.list.length === 1 ? '' : 's'} left.`}<br><strong>Pro keeps your last ${CLOUD_PRO}</strong></span>
         <span class="button small pro">✦ Go Pro: $29/year</span></a>` : ''}</div>`;
 
   $('main').innerHTML = `
@@ -286,8 +286,8 @@ function render() {
     <div class="meter"><i style="width:${Math.min(100, Math.round(100 * S.list.length / limit))}%"></i></div>
     <div id="grid">${grid}</div>
     <p class="note">${pro ? `Your last ${CLOUD_PRO} measurements are kept. Older ones are replaced automatically.`
-      : `The free plan keeps your last ${CLOUD_FREE}; older ones are replaced. <a href="../app/#pro">Pro keeps your last ${CLOUD_PRO}</a>.`}
-      Images are stored compressed (max 2000 px); measurements stay exact.</p>
+      : `The free plan keeps your last ${CLOUD_FREE} for 30 days after their last change; older ones are replaced. <a href="../app/#pro">Pro keeps your last ${CLOUD_PRO}, with no time limit</a>.`}
+      Images are stored compressed (max 1600 px); measurements stay exact.</p>
     <section class="card danger"><h2>Delete account</h2>
       <p>Deletes your account and every measurement saved in it. This cannot be undone.${viaStripe ? ' <strong>Cancel your subscription first</strong> in <a href="' + esc(portalUrl()) + '" target="_blank" rel="noopener">Manage subscription</a>: deleting the account does not stop billing.' : ''}</p>
       <div class="actions" style="align-items:center">

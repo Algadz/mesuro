@@ -1719,7 +1719,7 @@
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:16px">Mesuro is a free online image measurement tool. This page explains exactly what data we process, why, and for how long. We comply with GDPR / RGPD.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">1. Your images and measurements stay on your device unless you sign in</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">All image processing, scale calibration, and measurement happens locally in your browser. <strong style="color:var(--text)">Without an account, your images, PDFs, project files, and measurements are never uploaded to any server.</strong> If you choose to sign in, your recent projects (images reduced to 2000 px, with their measurements) are saved privately to your account so you can reopen them on any device: the last 3 on a free account, 100 with Pro. You can delete them anytime on your account page. Full details in the <a href="../privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">All image processing, scale calibration, and measurement happens locally in your browser. <strong style="color:var(--text)">Without an account, your images, PDFs, project files, and measurements are never uploaded to any server.</strong> If you choose to sign in, your recent projects (images reduced to 1600 px, with their measurements) are saved privately to your account so you can reopen them on any device: the last 3 for 30 days on a free account, the last 100 with Pro. Images are reduced to 1600 px. You can delete them anytime on your account page. Full details in the <a href="../privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">2. Daily-limit enforcement (free tier)</h2>
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:8px">The free tier includes 10 measurements per device without an account, and 20 more with a free account. To count the first 10 without requiring an account, we generate a privacy-preserving device fingerprint hash (FingerprintJS open source). This hash is sent to our server along with the number of measurements used, and deleted after 90 days without use.</p>
@@ -1734,7 +1734,7 @@
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">We use <code style="background:var(--panel-2);padding:1px 4px;border-radius:3px">localStorage</code> to remember how many free measurements you have used, Pro license key, sign-in session, and UI preferences, and your browser's local database (IndexedDB) to keep your current images and measurements so you can resume your work. You can turn this off or delete it at any time from Autosave. This data lives entirely on your device and is not accessible to us.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">4. Account and saved measurements (optional)</h2>
-        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">If you sign in (by email or Google), we store your email address and, while you are signed in, your most recent projects (images compressed, with their measurements): the last 3 on a free account, the last 100 with Pro. Older ones are deleted automatically, and you can delete any of them from the Plan panel. They are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener" style="color:#5a9fff">Supabase</a> in the EU (Ireland). You can use Mesuro without an account; then nothing leaves your device.</p>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">If you sign in (by email or Google), we store your email address and, while you are signed in, your most recent projects (images compressed, with their measurements): the last 3 for 30 days on a free account, the last 100 with Pro. Older ones are deleted automatically, and you can delete any of them from the Plan panel. They are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener" style="color:#5a9fff">Supabase</a> in the EU (Ireland). You can use Mesuro without an account; then nothing leaves your device.</p>
 
         <h2 style="font-size:13px;font-weight:600;color:var(--text);margin:20px 0 8px">4b. Payments (Mesuro Pro)</h2>
         <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">Payments are processed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener" style="color:#5a9fff">Stripe</a>, the merchant of record. We never see your card data. We keep your subscription status linked to your account (or, for customers from before December 2026, to your license key).</p>
@@ -2190,7 +2190,7 @@ function _planHTML() {
       <button type="button" class="plan-btn pro" onclick="mAct(()=>showProModal('plan_card'))">✦ Go Pro — unlimited</button>
       ${signLink}
       <button type="button" class="plan-link" onclick="openLicenseEntry('plan_card')">Have a license key?</button>
-    </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in free: ${FREE_ACCOUNT} more measurements and your last 3 saved to your account.</div>`}`;
+    </div>${user ? cloud : `<div class="plan-sub" style="margin-top:6px">Sign in free: ${FREE_ACCOUNT} more measurements and your last 3 saved for 30 days.</div>`}`;
 }
 function _renderPlan() {
   const html = _planHTML();
@@ -8416,8 +8416,8 @@ const SB_KEY = 'sb_publishable_ogdZyn79zFUsNySN47HdZw_SVWJMxfZ';
 const PRO_PRICE_YEARLY = 29;                         // shown in the app; the real price is the Stripe one
 const STRIPE_LINK_YEARLY = 'https://buy.stripe.com/bJe9AS47i9Qp0x7b0n3ks06';                       // Stripe Payment Link (Managed Payments), set at cutover
 const STRIPE_PORTAL_URL = 'https://billing.stripe.com/p/login/00waEWfQ0bYx5Rr9Wj3ks00';                        // Stripe customer portal login link, set at cutover
-const CLOUD_FREE = 3, CLOUD_PRO = 100;
-const CLOUD_MAX_SIDE = 2000, CLOUD_QUALITY = 0.8;
+const CLOUD_FREE = 3, CLOUD_PRO = 100, CLOUD_FREE_DAYS = 30;
+const CLOUD_MAX_SIDE = 1600, CLOUD_QUALITY = 0.7;   // ~half the size of 2000 px @ 0.8
 
 const MesuroAcct = window.MesuroAcct = { user: null, session: null, pro: false, list: null };
 const sb = (window.supabase && window.supabase.createClient)
@@ -8582,8 +8582,8 @@ function mesuroOpenAuth(reason) {
   }
   const sub = document.getElementById('authSub');
   if (reason === 'subscribe') sub.textContent = `Mesuro Pro is linked to your account, so it works on all your devices. After signing in you'll go straight to payment ($${PRO_PRICE_YEARLY}/year).`;
-  else if (reason === 'free_limit' || /_cap$/.test(reason || '')) sub.innerHTML = `You've used your ${FREE_ANON} free measurements. <strong>Sign in free to get ${FREE_ACCOUNT} more</strong>, no password, and your last ${CLOUD_FREE} measurements saved to your account. <a href="#" onclick="event.preventDefault();mesuroCloseAuth();showProModal('auth_free_limit')">Or go Pro for unlimited.</a>`;
-  else sub.textContent = `Free account: ${FREE_ACCOUNT} more measurements, and your last ${CLOUD_FREE} measurements saved so you can reopen them on any device (${CLOUD_PRO} with Pro).`;
+  else if (reason === 'free_limit' || /_cap$/.test(reason || '')) sub.innerHTML = `You've used your ${FREE_ANON} free measurements. <strong>Sign in free to get ${FREE_ACCOUNT} more</strong>, no password, and your last ${CLOUD_FREE} measurements saved for 30 days. <a href="#" onclick="event.preventDefault();mesuroCloseAuth();showProModal('auth_free_limit')">Or go Pro for unlimited.</a>`;
+  else sub.textContent = `Free account: ${FREE_ACCOUNT} more measurements, and your last ${CLOUD_FREE} measurements saved for 30 days so you can reopen them on any device (${CLOUD_PRO}, kept, with Pro).`;
   mesuroAuthBack();
   m.style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -8720,7 +8720,7 @@ async function cloudSaveNow() {
     if (out.removed && !out.pro) {
       t('cloud_limit_replaced');
       mesuroCard({ id: 'limit', title: 'Saved. Your oldest measurement was replaced',
-        sub: `Free accounts keep your last ${CLOUD_FREE}${evict ? `, so “${_escA(evict.name || 'Untitled')}” was removed` : ''}. Pro keeps your last ${CLOUD_PRO}, for $${PRO_PRICE_YEARLY}/year.`,
+        sub: `Free accounts keep their last ${CLOUD_FREE} for 30 days${evict ? `, so “${_escA(evict.name || 'Untitled')}” was removed` : ''}. Pro keeps your last ${CLOUD_PRO}, for $${PRO_PRICE_YEARLY}/year.`,
         primary: ['Go Pro', () => showProModal('cloud_limit')], once: 'day' });
     }
     cloudLoadList();
@@ -8789,7 +8789,7 @@ MesuroAcct.cloudHTML = function () {
     <div class="cloud-head">Saved in your account <span>${list ? list.length : '…'} / ${limit}</span></div>
     ${list && !list.length ? `<div class="cloud-empty">Your last ${limit} measurements will appear here.</div>` : ''}
     <div class="cloud-list">${items}</div>
-    ${!isPro && list && list.length >= CLOUD_FREE ? `<div class="cloud-empty">Older ones are replaced. <a href="#" onclick="event.preventDefault();showProModal('cloud_list')">Pro keeps your last ${CLOUD_PRO}</a>.</div>` : ''}
+    ${!isPro && list && list.length >= CLOUD_FREE ? `<div class="cloud-empty">Free saves are kept 30 days; older ones are replaced. <a href="#" onclick="event.preventDefault();showProModal('cloud_list')">Pro keeps your last ${CLOUD_PRO}</a>.</div>` : ''}
     <a class="cloud-empty" style="display:block;margin-top:8px;font-weight:600" href="../account/">See all in your account →</a>
   </div>`;
 };

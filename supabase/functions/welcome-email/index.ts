@@ -20,7 +20,7 @@ function html() {
 <p style="font-size:15px;line-height:1.55;margin:0 0 14px">Your free account is ready. Here is what it gives you:</p>
 <ul style="font-size:15px;line-height:1.7;margin:0 0 18px;padding-left:20px">
 <li><strong>20 more free measurements</strong>, on top of the first 10.</li>
-<li><strong>Your last 3 measurements saved</strong> to your account, so you can reopen and change them on any device.</li>
+<li><strong>Your last 3 measurements saved for 30 days</strong>, so you can reopen and change them on any device.</li>
 </ul>
 <p style="margin:0 0 22px">${btn("https://mesu.ro/app/?from=welcome", "Open Mesuro")}</p>
 <p style="font-size:14px;line-height:1.55;color:#4a525d;margin:0 0 10px">Your saved measurements, plan and settings are on your <a href="https://mesu.ro/account/" style="color:#0F7A5C">account page</a>.</p>
@@ -33,7 +33,7 @@ const text = `Welcome to Mesuro
 
 Your free account is ready:
 - 20 more free measurements, on top of the first 10.
-- Your last 3 measurements saved to your account, so you can reopen and change them on any device.
+- Your last 3 measurements saved for 30 days, so you can reopen and change them on any device.
 
 Open Mesuro: https://mesu.ro/app/?from=welcome
 Your account: https://mesu.ro/account/

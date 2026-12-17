@@ -1,5 +1,6 @@
 // Saves a measurement project to the signed-in user's account and keeps only the newest ones:
-// 3 for free accounts, 100 for Pro (account subscription, or an active license key sent along).
+// 3 for free accounts (deleted 30 days after their last change, see cloud-purge),
+// 100 for Pro (account subscription, or an active license key sent along).
 // POST /cloud-save          { id, name, pages, measurements, thumb, project, license_key? }
 // POST /cloud-save/delete   { id }
 // POST /cloud-save/rename   { id, name }
@@ -122,10 +123,11 @@ Deno.serve(async (req) => {
     });
     if (up.error) throw up.error;
 
+    const pro = await isPro(uid, String(body.license_key || ""));
     const thumb = typeof body.thumb === "string" && body.thumb.startsWith("data:image/") && body.thumb.length < 60000
       ? body.thumb : null;
     const { error } = await db.from("cloud_projects").upsert({
-      id, user_id: uid, storage_path: path, thumb,
+      id, user_id: uid, storage_path: path, thumb, pro_at_save: pro,
       name: String(body.name || "Untitled").slice(0, 120),
       page_count: project.pages.length,
       measurement_count: Number(body.measurements) || 0,
@@ -134,7 +136,6 @@ Deno.serve(async (req) => {
     }, { onConflict: "id" });
     if (error) throw error;
 
-    const pro = await isPro(uid, String(body.license_key || ""));
     const limit = pro ? PRO_LIMIT : FREE_LIMIT;
     const removed = await trim(uid, limit);
     return json({ ok: true, limit, pro, removed }, 200, origin);
