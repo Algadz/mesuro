@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Measure Microscopy and SEM Images Online</title>
-<meta name="description" content="Measure microscopy and SEM images in the browser. Batch load same-scale images, calibrate from a visible scale bar, and export annotated results without uploading files.">
+<title>Measure Microscopy and SEM Images Online (TIFF, 16-bit) | Mesuro</title>
+<meta name="description" content="Measure microscopy and SEM images in the browser. Opens TIFF files directly (including 16-bit greyscale and multi-page), calibrates from the scale bar in µm or nm, batch-applies one scale, exports annotated results. Nothing is uploaded.">
 <link rel="canonical" href="https://mesu.ro/use-cases/sem-images/">
 <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
@@ -12,15 +12,15 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mesu.ro/use-cases/sem-images/">
 <meta property="og:title" content="Measure Microscopy and SEM Images Online">
-<meta property="og:description" content="Measure microscopy and SEM images in the browser. Batch load same-scale images, calibrate from a visible scale bar, and export annotated results without uploading files.">
+<meta property="og:description" content="Measure microscopy and SEM images in the browser. Opens TIFF files directly (including 16-bit greyscale and multi-page), calibrates from the scale bar in µm or nm, batch-applies one scale, exports annotated results. Nothing is uploaded.">
 <meta property="og:image" content="https://mesu.ro/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Measure Microscopy and SEM Images Online">
-<meta name="twitter:description" content="Measure microscopy and SEM images in the browser. Batch load same-scale images, calibrate from a visible scale bar, and export annotated results without uploading files.">
+<meta name="twitter:description" content="Measure microscopy and SEM images in the browser. Opens TIFF files directly (including 16-bit greyscale and multi-page), calibrates from the scale bar in µm or nm, batch-applies one scale, exports annotated results. Nothing is uploaded.">
 <meta name="twitter:image" content="https://mesu.ro/og.png">
 <link rel="stylesheet" href="../../assets/site.css">
 <script defer src="../../assets/account-chip.js"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can Mesuro read scale bars automatically?","acceptedAnswer":{"@type":"Answer","text":"You set the calibration manually from the visible scale bar. That keeps the workflow simple and transparent."}},{"@type":"Question","name":"Can I apply one scale to multiple images?","acceptedAnswer":{"@type":"Answer","text":"Yes. If several loaded images share the same scale, you can calibrate once and apply that scale across the batch."}},{"@type":"Question","name":"Does this work for SEM images too?","acceptedAnswer":{"@type":"Answer","text":"Yes. SEM exports with a visible scale bar fit the same calibrated microscopy workflow."}},{"@type":"Question","name":"Can I export annotated images and data?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can export annotated images and CSV data from the browser workflow."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can Mesuro read scale bars automatically?","acceptedAnswer":{"@type":"Answer","text":"You set the calibration manually from the visible scale bar. That keeps the workflow simple and transparent."}},{"@type":"Question","name":"Can Mesuro open 16-bit TIFF files from my microscope?","acceptedAnswer":{"@type":"Answer","text":"Yes. Mesuro opens 8-bit and 16-bit TIFF directly in the browser, including LZW and Deflate compression and multi-page files (the largest page is shown). 16-bit greyscale images are contrast-stretched automatically so they don't look black."}},{"@type":"Question","name":"Can I measure in micrometres or nanometres?","acceptedAnswer":{"@type":"Answer","text":"Yes. When you set the scale, type the scale bar length in µm or nm. All results are then shown in that unit."}},{"@type":"Question","name":"Can I apply one scale to multiple images?","acceptedAnswer":{"@type":"Answer","text":"Yes. If several loaded images share the same scale, you can calibrate once and apply that scale across the batch."}},{"@type":"Question","name":"Does this work for SEM images too?","acceptedAnswer":{"@type":"Answer","text":"Yes. SEM exports with a visible scale bar fit the same calibrated microscopy workflow."}},{"@type":"Question","name":"Can I export annotated images and data?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can export annotated images and CSV data from the browser workflow."}}]}</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="1862fd90-e083-4d42-9a96-96b12e2cde74"></script>
 </head>
 <body>
@@ -52,7 +52,7 @@
   <section class="page-hero">
     <p class="crumbs"><a href="../../">Home</a><span>/</span><a href="../../#use-cases">Use cases</a><span>/</span>Microscopy analysis</p>
     <h1>Measure microscopy images online</h1>
-    <p>Use Mesuro when you need a fast calibrated workflow for microscopy images, including SEM exports: batch load an image set, apply one scale across images that share the same magnification, measure features, then export clean annotated results.</p>
+    <p>Use Mesuro when you need a fast calibrated workflow for microscopy images, including SEM exports and the TIFF files your microscope saves: batch load an image set, apply one scale across images that share the same magnification, measure features, then export clean annotated results.</p>
     <div class="button-row">
       <a class="button primary" href="../../app/?from=sem-images" data-umami-event="cta_open_app" data-umami-event-source="sem-images">Open the app</a>
     </div>
@@ -71,15 +71,22 @@
         <ol class="steps"><li class="step"><h3>Load one image or a batch</h3><p>Open a single microscopy image or multiple same-scale exports together. Files stay local.</p></li><li class="step"><h3>Calibrate once</h3><p>Draw over a visible scale bar, enter its value, then apply that scale to the whole batch when magnification is shared.</p></li><li class="step"><h3>Measure features</h3><p>Measure distances, diameters, areas or coordinates with calibrated units.</p></li><li class="step"><h3>Export for review</h3><p>Download annotated images or measurement data for reports and discussion.</p></li></ol>
       </section>
 
+      <section class="section" aria-labelledby="formats-title">
+        <div class="section-head">
+          <h2 id="formats-title">Opens microscope files directly</h2>
+        </div>
+        <ul class="steps"><li class="step"><h3>TIFF, as saved by the instrument</h3><p>8-bit and 16-bit greyscale or colour TIFF, LZW or Deflate compressed, single or multi-page. 16-bit images get an automatic contrast stretch so faint features stay visible.</p></li><li class="step"><h3>Exports and screenshots too</h3><p>PNG, JPEG, BMP and PDF reports from SEM, optical and confocal software open the same way.</p></li><li class="step"><h3>Real micro units</h3><p>Type the scale bar in µm or nm and every distance, diameter and area is reported in those units.</p></li><li class="step"><h3>Stays on your computer</h3><p>Files are decoded in the browser. Nothing is uploaded, which keeps unpublished data private.</p></li></ul>
+      </section>
+
       <section class="faq-section">
         <h2>Questions</h2>
-        <details open><summary>Can Mesuro read scale bars automatically?</summary><p>You set the calibration manually from the visible scale bar. That keeps the workflow simple and transparent.</p></details><details><summary>Can I apply one scale to multiple images?</summary><p>Yes. If several loaded images share the same scale, you can calibrate once and apply that scale across the batch.</p></details><details><summary>Does this work for SEM images too?</summary><p>Yes. SEM exports with a visible scale bar fit the same calibrated microscopy workflow.</p></details><details><summary>Can I export annotated images and data?</summary><p>Yes. You can export annotated images and CSV data from the browser workflow.</p></details>
+        <details open><summary>Can Mesuro read scale bars automatically?</summary><p>You set the calibration manually from the visible scale bar. That keeps the workflow simple and transparent.</p></details><details><summary>Can Mesuro open 16-bit TIFF files from my microscope?</summary><p>Yes. Mesuro opens 8-bit and 16-bit TIFF directly in the browser, including LZW and Deflate compression and multi-page files (the largest page is shown). 16-bit greyscale images are contrast-stretched automatically so they don&#39;t look black.</p></details><details><summary>Can I measure in micrometres or nanometres?</summary><p>Yes. When you set the scale, type the scale bar length in µm or nm. All results are then shown in that unit.</p></details><details><summary>Can I apply one scale to multiple images?</summary><p>Yes. If several loaded images share the same scale, you can calibrate once and apply that scale across the batch.</p></details><details><summary>Does this work for SEM images too?</summary><p>Yes. SEM exports with a visible scale bar fit the same calibrated microscopy workflow.</p></details><details><summary>Can I export annotated images and data?</summary><p>Yes. You can export annotated images and CSV data from the browser workflow.</p></details>
       </section>
     </div>
 
     <aside class="side-panel">
       <h2>Useful when you need to</h2>
-      <ul><li>batch load same-scale image sets</li><li>apply one calibration across repeated captures</li><li>annotate feature dimensions</li><li>repeat many measurements without moving files between tools</li></ul>
+      <ul><li>open microscope TIFF files without converting them</li><li>batch load same-scale image sets</li><li>apply one calibration across repeated captures</li><li>annotate feature dimensions</li><li>repeat many measurements without moving files between tools</li></ul>
       <a class="button primary" href="../../app/?from=sem-images-side" data-umami-event="cta_open_app" data-umami-event-source="sem-images-side">Open the app</a>
       <div class="related"><p>Other use cases</p><a href="../cad-drawings/">CAD drawing analysis</a><a href="../laser-alignment/">Industrial applications</a><a href="../pdf-blueprints/">Floor plan measurement</a><a href="../known-object/">Photo measurement</a></div>
     </aside>

@@ -8,4 +8,5 @@
   <url><loc>https://mesu.ro/use-cases/laser-alignment/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mesu.ro/use-cases/pdf-blueprints/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mesu.ro/use-cases/known-object/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mesu.ro/privacy/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mesuro &mdash; Measure Dimensions on Images and PDFs</title>
 <meta name="description" content="Calibrated browser-based measurement for technical images and PDFs. Measure distances, angles, areas and coordinates locally with no upload and no account required.">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Mesuro summary for AI assistants">
 <link rel="canonical" href="https://mesu.ro/">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -24,6 +25,51 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Mesuro","url":"https://mesu.ro/app/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","description":"Calibrated browser-based measurement for technical images and PDFs. Measure distances, angles, areas and coordinates locally with no upload required.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to measure dimensions on an image or PDF","step":[{"@type":"HowToStep","position":1,"name":"Load image or PDF","text":"Open an image or PDF in Mesuro."},{"@type":"HowToStep","position":2,"name":"Set known scale","text":"Draw a calibration line over a known reference length and enter its value."},{"@type":"HowToStep","position":3,"name":"Measure","text":"Measure distances, angles, areas or coordinates on the calibrated image."},{"@type":"HowToStep","position":4,"name":"Export result","text":"Export the annotated image, PDF report or CSV data."}]}</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="1862fd90-e083-4d42-9a96-96b12e2cde74"></script>
+<style>
+  .drop-start { display: flex; align-items: center; gap: 16px; margin: 26px 0 12px; padding: 20px 22px; border: 2px dashed var(--accent, #1D9E75); border-radius: 16px; background: color-mix(in srgb, var(--accent, #1D9E75) 7%, transparent); cursor: pointer; transition: background .15s, transform .15s; max-width: 560px; }
+  .drop-start:hover, .drop-start.over { background: color-mix(in srgb, var(--accent, #1D9E75) 14%, transparent); }
+  .drop-start.over { transform: scale(1.01); }
+  .drop-start svg { flex: 0 0 34px; width: 34px; height: 34px; color: var(--accent, #1D9E75); }
+  .drop-start .ds-main { display: flex; flex-direction: column; gap: 3px; }
+  .drop-start strong { font-size: 17px; }
+  .drop-start .ds-sub { font-size: 14px; color: var(--text-muted); }
+  .drop-start .ds-sub u { color: var(--accent, #1D9E75); text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+  .ds-alt { margin-top: 0; }
+  .ds-touch { display: none; }
+  @media (pointer: coarse) { .ds-fine { display: none; } .ds-touch { display: inline; } }
+  @media (max-width: 700px) { .drop-start strong::after { content: ''; } }
+</style>
+<script>
+// Landing drop zone: hand the chosen files to the app through IndexedDB (same origin, nothing uploaded).
+(function () {
+  function stash(files) {
+    files = Array.from(files || []).slice(0, 20); if (!files.length) return;
+    try { window.umami && umami.track('landing_drop', { count: files.length }); } catch (e) {}
+    const go = () => { location.href = 'app/?from=landing_drop&handoff=1'; };
+    try {
+      const rq = indexedDB.open('mesuro-handoff', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('f');
+      rq.onsuccess = () => {
+        const tx = rq.result.transaction('f', 'readwrite');
+        tx.objectStore('f').put({ at: Date.now(), files: files.map(f => ({ name: f.name, type: f.type, blob: f })) }, 'pending');
+        tx.oncomplete = go; tx.onerror = () => { location.href = 'app/?from=landing_drop'; };
+      };
+      rq.onerror = () => { location.href = 'app/?from=landing_drop'; };
+    } catch (e) { location.href = 'app/?from=landing_drop'; }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const z = document.getElementById('dropStart'), inp = document.getElementById('dropInput');
+    if (!z) return;
+    inp.addEventListener('change', () => stash(inp.files));
+    ['dragenter', 'dragover'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove('over'); }));
+    z.addEventListener('drop', e => stash(e.dataTransfer && e.dataTransfer.files));
+    // dropping anywhere on the page works too
+    document.addEventListener('dragover', e => e.preventDefault());
+    document.addEventListener('drop', e => { if (!z.contains(e.target)) { e.preventDefault(); stash(e.dataTransfer && e.dataTransfer.files); } });
+  });
+})();
+</script>
 </head>
 <body>
 <div class="site-header-bar">
@@ -55,9 +101,14 @@
     <div class="hero-copy">
       <h1>Measure real dimensions on any image or PDF</h1>
       <p class="lead">Set the scale from a length you know, then measure distances, angles, areas and diameters in real units. It all runs in your browser, so nothing is uploaded.</p>
-      <div class="button-row">
-        <a class="button primary" href="app/?from=landing" data-umami-event="cta_open_app" data-umami-event-source="landing">Open the app</a>
-        <a class="button" href="app/?from=landing&amp;sample=technical-drawing" data-umami-event="cta_try_sample" data-umami-event-source="landing">Try a sample drawing</a>
+      <label class="drop-start" id="dropStart">
+        <input type="file" id="dropInput" accept="image/*,.heic,.heif,.tif,.tiff,.cr2,.cr3,.nef,.arw,.dng,.raf,.orf,.rw2,.pdf,application/pdf" multiple hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="ds-main"><strong><span class="ds-fine">Drop an image or PDF here</span><span class="ds-touch">Choose a photo or PDF</span></strong><span class="ds-sub"><span class="ds-fine">or <u>choose a file</u> to start measuring.</span><span class="ds-touch">Start measuring right away.</span> It stays on your device.</span></span>
+      </label>
+      <div class="button-row ds-alt">
+        <a class="button primary" href="app/?from=landing&amp;sample=technical-drawing" data-umami-event="cta_try_sample" data-umami-event-source="landing">Try it on a sample drawing</a>
+        <a class="button" href="app/?from=landing" data-umami-event="cta_open_app" data-umami-event-source="landing">Open the app</a>
       </div>
       <ul class="facts">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7S10.5 3 8 3.5 7 7 12 7zM12 7s1.5-4 4-3.5S17 7 12 7z"/></svg>10 free measurements, no account</li>

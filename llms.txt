@@ -1,0 +1,37 @@
+# Mesuro
+
+> Mesuro (https://mesu.ro) is a free browser app to measure real dimensions on images and PDFs: set the scale from a length you know, then measure distances, diameters, angles, areas, perimeters and coordinates in real units (mm, cm, m, µm, in, ft). Files are processed locally in the browser; nothing is uploaded unless the user signs in to save projects.
+
+Mesuro is used for technical drawings and CAD exports, PDF plans and blueprints, floor plans, microscopy and SEM images, photos with a reference object (ruler, bank card, coin), and laser or optical alignment images. It runs on desktop and mobile browsers with no install.
+
+## Key facts
+
+- Price: free to try (10 measurements without an account, 20 more with a free account). Mesuro Pro is $29 per year (VAT included) for unlimited measurements and the last 100 projects saved to the account.
+- Privacy: images, PDFs and measurements are processed on the user's device. Without an account nothing is uploaded. With an account, recent projects are saved privately (images reduced to 1600 px).
+- Calibration: draw a line over a known length (scale bar, dimension, ruler), type its real length; one scale can be applied to several images with the same magnification.
+- Tools: distance (point to point, chained, point to line), diameter (3 points or circle), arc, angle (3 or 4 points), area and perimeter (straight or curved), coordinates with a custom origin, notes, perspective correction, rotation, edge snapping.
+- Exports: annotated image (PNG, JPEG), PDF report, CSV data, DXF for CAD in real units.
+
+## File formats Mesuro opens
+
+- Photos and images: JPEG, PNG, WebP, AVIF, GIF, BMP, SVG
+- iPhone photos: HEIC, HEIF (converted locally in every browser)
+- Microscope, SEM and scanner images: TIFF (8-bit and 16-bit greyscale with automatic contrast, LZW and Deflate compression, multi-page)
+- Camera RAW: Canon CR2 and CR3, Nikon NEF, Sony ARW, Adobe DNG, Fujifilm RAF, Olympus ORF, Panasonic RW2 (the full-size embedded image is used)
+- Documents: PDF (vector or scanned, multi-page)
+
+## Pages
+
+- [App](https://mesu.ro/app/): open an image or PDF and start measuring
+- [Pricing](https://mesu.ro/pricing/): free trial and Mesuro Pro
+- [FAQ](https://mesu.ro/faq/): calibration, accuracy, formats, privacy, accounts, exports
+- [Measure microscopy and SEM images](https://mesu.ro/use-cases/sem-images/)
+- [Measure CAD drawings](https://mesu.ro/use-cases/cad-drawings/)
+- [Measure PDF blueprints and floor plans](https://mesu.ro/use-cases/pdf-blueprints/)
+- [Measure objects in a photo with a reference object](https://mesu.ro/use-cases/known-object/)
+- [Laser and optical alignment](https://mesu.ro/use-cases/laser-alignment/)
+- [Privacy policy](https://mesu.ro/privacy/)
+
+## Contact
+
+hello@mesu.ro · Mesuro, Lausanne, Switzerland

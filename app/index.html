@@ -1472,7 +1472,9 @@
   #nudgeCard .nc-x { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; font-size: 13px; }
   @media (max-width: 767px) { #nudgeCard { left: 12px; right: 12px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); } }
   #btnAcct[hidden] { display: none; }
-  @media (max-width: 767px) { #btnAcct:not(.signed-in) { display: none; } }
+  #btnAcct:not(.signed-in) { gap: 6px; }
+  @media (min-width: 768px) { #btnAcct .acct-ic { display: none; } }
+  @media (max-width: 767px) { #btnAcct:not(.signed-in) { width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%; justify-content: center; color: var(--accent); background: rgba(29,158,117,.14); } #btnAcct:not(.signed-in) .acct-lbl { display: none; } }
   #btnAcct.signed-in { width: 30px; height: 30px; min-width: 0; padding: 0; border-radius: 50%; background: rgba(29,158,117,.14); color: var(--accent); font-weight: 700; justify-content: center; }
   .cloud-ren { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
   .cloud-ren:hover { background: var(--panel-2); color: var(--text); }
@@ -1824,7 +1826,7 @@
         <div class="modal-inputs">
           <input type="number" id="sVal" placeholder="e.g. 100" min="0.001" step="any">
           <input type="text" id="sUnit" value="mm" list="sUnitList" autocomplete="off">
-          <datalist id="sUnitList"><option value="mm"><option value="cm"><option value="m"><option value="µm"><option value="in"><option value="ft"></datalist>
+          <datalist id="sUnitList"><option value="mm"><option value="cm"><option value="m"><option value="µm"><option value="nm"><option value="in"><option value="ft"></datalist>
         </div>
         <div class="modal-footer">
           <button onclick="cancelScale()" style="width:auto">Cancel</button>
@@ -3160,6 +3162,29 @@ document.getElementById('fileInput').onchange = e => {
   });
   e.target.value = '';
 };
+// Files dropped on the landing page (handed over through IndexedDB, nothing uploaded)
+(function () {
+  if (new URLSearchParams(location.search).get('handoff') !== '1') return;
+  window.history.replaceState(null, '', location.pathname + '?from=landing_drop');
+  try {
+    const rq = indexedDB.open('mesuro-handoff', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('f');
+    rq.onsuccess = () => {
+      const db = rq.result, tx = db.transaction('f', 'readwrite'), st = tx.objectStore('f'), g = st.get('pending');
+      g.onsuccess = () => {
+        const v = g.result; st.delete('pending');
+        if (!v || !v.files || Date.now() - v.at > 10 * 60 * 1000) return;
+        const files = v.files.map(x => new File([x.blob], x.name, { type: x.type || x.blob.type || '' }));
+        t(files.length > 1 ? 'load_multi' : 'load_single', { count: files.length, source: 'landing' });
+        setTimeout(() => files.forEach(f => {
+          if (f.name.endsWith('.mesuro')) loadProject(f);
+          else if (isPDF(f)) loadPDF(f);
+          else if (isImage(f)) loadImg(f);
+        }), 200);
+      };
+    };
+  } catch (e) {}
+})();
 document.getElementById('projectInput').onchange = e => { if (e.target.files[0]) { loadProject(e.target.files[0]); e.target.value=''; } };
 
 ca.addEventListener('dragover', e => { e.preventDefault(); ca.style.outline='2px solid #1D9E75'; });
@@ -8810,7 +8835,7 @@ function renderAcctButton() {
     const m = u.user_metadata || {};
     b.textContent = ((m.full_name || m.name || u.email || '?').trim()[0] || '?').toUpperCase();
     b.title = 'Your account (' + (u.email || '') + ')'; b.setAttribute('aria-label', 'Your account');
-  } else { b.textContent = 'Sign in'; b.title = 'Sign in free: save your measurements to your account'; b.setAttribute('aria-label', 'Sign in'); }
+  } else { b.innerHTML = '<svg class="ic acct-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-3.6 3.8-5.6 7-5.6s6 2 7 5.6"/></svg><span class="acct-lbl">Sign in</span>'; b.title = 'Sign in free: 20 more measurements, saved to your account'; b.setAttribute('aria-label', 'Sign in'); }
 }
 
 /* ── Rename a saved measurement ── */
