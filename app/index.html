@@ -8482,7 +8482,7 @@ if (sb) {
   });
   // tidy the URL after an email-link / Google return
   if (/[?&]code=/.test(location.search)) {
-    setTimeout(() => { const u = new URL(location.href); u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.search + u.hash); }, 1500);
+    setTimeout(() => { const u = new URL(location.href); u.searchParams.delete('code'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); }, 1500);
   }
 }
 
@@ -8514,16 +8514,16 @@ function mesuroManageUrl() {
 // mesu.ro/app/?open=<id> (from the account page) opens a saved measurement; #signin opens sign-in
 (function () {
   const u = new URL(location.href), id = u.searchParams.get('open');
-  if (id && /^[0-9a-f-]{36}$/i.test(id)) { MesuroAcct.openId = id; u.searchParams.delete('open'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
-  if (location.hash === '#signin') setTimeout(() => { history.replaceState(null, '', location.pathname + location.search); if (!MesuroAcct.user) mesuroOpenAuth('account_page'); }, 600);
+  if (id && /^[0-9a-f-]{36}$/i.test(id)) { MesuroAcct.openId = id; u.searchParams.delete('open'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  if (location.hash === '#signin') setTimeout(() => { window.history.replaceState(null, '', location.pathname + location.search); if (!MesuroAcct.user) mesuroOpenAuth('account_page'); }, 600);
 })();
 // mesu.ro/app/#pro (from the pricing page) opens the plan picker
-if (location.hash === '#pro') setTimeout(() => { history.replaceState(null, '', location.pathname + location.search); if (!isPro) showProModal('pricing_page'); }, 600);
+if (location.hash === '#pro') setTimeout(() => { window.history.replaceState(null, '', location.pathname + location.search); if (!isPro) showProModal('pricing_page'); }, 600);
 // back from Stripe: the webhook may take a few seconds
 (function () {
   const q = new URLSearchParams(location.search);
   if (q.get('checkout') !== 'done') return;
-  history.replaceState(null, '', location.pathname);
+  window.history.replaceState(null, '', location.pathname);
   t('checkout_done');
   setTimeout(() => showToast('Payment received — activating Pro…', 4000), 800);
   let n = 0;
